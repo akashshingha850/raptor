@@ -14,6 +14,7 @@
     <nav aria-label="Sections">
       <a href="#mission">Mission</a>
       <a href="#airframe">Airframe</a>
+      <a href="#model">3D model</a>
       <a href="#gps-denied">No GPS</a>
       <a href="#twin">Twin</a>
       <a href="#projects">Projects</a>
@@ -128,6 +129,37 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+  <section id="model">
+    <div class="wrap">
+      <h2>3D model</h2>
+      <p class="sub">The airframe CAD from the digital twin, one piece per part. Drag to turn it, pull the slider to take it apart, and click a part to see what it is.</p>
+      <div id="model-viewer" class="mv">
+        <div class="mv-stage" id="mv-stage">
+          <p class="mv-status" id="mv-status" role="status">Loading the 3D model…</p>
+          <noscript><p class="mv-status">The 3D model needs JavaScript. The top-view drawing above shows the same layout.</p></noscript>
+          <div class="mv-tip" id="mv-tip" hidden></div>
+        </div>
+        <div class="mv-bar mv-ui" hidden>
+          <button type="button" class="btn" id="mv-toggle">Explode</button>
+          <label class="mv-slider">Explode <input type="range" id="mv-explode" min="0" max="100" value="0" aria-valuetext="Exploded 0 percent"><output id="mv-pct">0%</output></label>
+          <span class="mv-views" role="group" aria-label="Camera view">
+            <button type="button" class="btn" data-view="iso">3D</button>
+            <button type="button" class="btn" data-view="top">Top</button>
+            <button type="button" class="btn" data-view="front">Front</button>
+            <button type="button" class="btn" data-view="side">Side</button>
+            <button type="button" class="btn" data-view="under">Under</button>
+          </span>
+          <button type="button" class="btn" id="mv-spin" aria-pressed="false">Spin</button>
+        </div>
+        <aside class="mv-side mv-ui" hidden aria-label="Parts">
+          <ul id="mv-list"></ul>
+        </aside>
+        <p class="mv-info mv-ui" id="mv-info" aria-live="polite" hidden></p>
+      </div>
+      <p class="note">From the Onshape assembly “RAPTOR Whoop / Setup”, exported to STEP in <a href="https://github.com/akashshingha850/bisg_isaac">bisg_isaac</a> (66 parts; parts hidden in Onshape, such as the SIYI gimbal mount, are left out). Colours are the CAD colours. <strong>Not modelled yet:</strong> motors, propellers, battery and wiring, so the real drone is heavier than this model suggests. The legs are the older 9.7 cm ones; the twin draws 14 cm legs over them.</p>
     </div>
   </section>
 
@@ -251,5 +283,16 @@
 <footer>
   <div class="wrap">Akash Shingha · <a href="https://akashshingha850.github.io">akashshingha850.github.io</a> · <a href="https://github.com/akashshingha850/raptor">Source</a></div>
 </footer>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script>
+// Load the 3D viewer (three.js plus a 2.8 MB model) only when the section is about to scroll into view.
+(function () {
+  var s = document.getElementById('mv-stage');
+  if (!s) return;
+  function go() { var m = document.createElement('script'); m.type = 'module'; m.src = 'viewer.js'; document.body.appendChild(m); }
+  if (!('IntersectionObserver' in window)) return go();
+  new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '400px' }).observe(s);
+})();
+</script>
 </body>
 </html>

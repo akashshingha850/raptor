@@ -78,3 +78,4 @@ These are what the twin currently guesses. Record each one here when it is done,
 3. Re-run `build_raptor.py` and copy `motors_body_xy` into `CA_ROTOR*` in `raptor.params`.
 4. Copy the camera mount into `zed.yaml`.
 5. Update the tables in this file.
+6. Rebuild the website model with `tools/export_site_model.py --bisg <path to bisg_isaac>`, then check the part groups in `site/viewer.js` still match the part names.

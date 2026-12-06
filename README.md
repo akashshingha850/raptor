@@ -51,6 +51,8 @@ The contract both sides obey is `bisg_isaac/docs/interface-contract.md`. [docs/t
 | [docs/twin.md](docs/twin.md) | How the real drone maps onto the sim: shared parts, differences, known gaps |
 | [docs/bring-up.md](docs/bring-up.md) | Bench checklist (props off), first-flight gates, safety notes, open items |
 
+The [website](https://akashshingha850.github.io/raptor/#model) has an interactive 3D model of the airframe CAD with an exploded view. `tools/export_site_model.py` rebuilds `site/model/raptor.glb` from the CAD in `bisg_isaac`.
+
 ## Related repos
 
 | Repo | Role |
