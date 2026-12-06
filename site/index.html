@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAPTOR drone</title>
+<meta name="description" content="RAPTOR, Real-time Autonomous Patrol for Tactical Operation & Reconnaissance: an autonomous drone that explores GPS-denied spaces and detects what matters. The current build is a 5-inch cinewhoop with an Isaac Sim digital twin.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">RAPTOR</a>
+    <nav aria-label="Sections">
+      <a href="#mission">Mission</a>
+      <a href="#airframe">Airframe</a>
+      <a href="#gps-denied">No GPS</a>
+      <a href="#twin">Twin</a>
+      <a href="#projects">Projects</a>
+      <a href="#status">Status</a>
+      <a href="#docs">Docs</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <h1>RAPTOR</h1>
+    <p class="expand">Real-time Autonomous Patrol for Tactical Operation &amp; Reconnaissance</p>
+    <p class="lede">An autonomous drone that explores a GPS-denied space, detects what matters and responds, with all perception on board. The current build is a 5-inch cinewhoop with an Isaac Sim twin that runs the same code.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/akashshingha850/raptor">Hardware repo</a>
+      <a class="btn" href="https://github.com/akashshingha850/bisg_isaac">Digital twin</a>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>Flight controller</b><span>Pixracer, PX4 v1.17.0</span></div>
+      <div class="fact"><b>Companion</b><span>Jetson Orin NX</span></div>
+      <div class="fact"><b>Vision</b><span>ZED Mini, 63 mm baseline</span></div>
+      <div class="fact"><b>Positioning</b><span>No GPS</span></div>
+    </div>
+  </div>
+
+  <section id="mission">
+    <div class="wrap">
+      <h2>Mission</h2>
+      <p class="sub">Go into a space with no GPS, explore it without a pre-made map, find the target, move to it and keep recording. Explore, detect, respond, fully autonomous.</p>
+      <div class="cols">
+        <div>
+          <h3>Generation 1: UltraHack 2026</h3>
+          <p class="note">Team 9 flew RAPTOR at Nokia Arena, Tampere. From a random start in a roughly 60 × 30 m indoor arena without GPS, the drone searched for smoke, a human and fire, flew to the source, inspected it and returned to launch. It ran end to end in simulation and nearly the full mission in live flight. YOLO found the targets, including a real human.</p>
+          <p class="note">It also showed what to fix. Return to launch drifted on optical-flow odometry, the LiDAR missed the arena's safety net, and the model did not recognise artificial fire. <a href="https://github.com/akashshingha850/ultrahack2026">Code and results</a>.</p>
+        </div>
+        <div>
+          <h3>Generation 2: this repo</h3>
+          <p class="note">The next build adds what generation 1's team listed as future work: visual-inertial odometry for indoor return-to-home, and a depth camera for obstacles LiDAR misses. It also adds a digital twin, so missions can be developed in simulation and flown unchanged.</p>
+          <p class="note">The mission code, written for ArduPilot, and the detection model are not ported to this stack yet.</p>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Generation 1 (UltraHack 2026)</th><th>Generation 2 (this repo)</th></tr></thead>
+          <tbody>
+            <tr><th>Flight controller</th><td>Pixracer Pro, ArduCopter</td><td>Pixracer, PX4 v1.17.0</td></tr>
+            <tr><th>Companion</th><td>Jetson Orin Nano</td><td>Jetson Orin NX</td></tr>
+            <tr><th>Positioning</th><td>EKF on optical flow and rangefinder</td><td>EKF2 on ZED Mini odometry, flow, rangefinder, barometer, magnetometer</td></tr>
+            <tr><th>Obstacle sensing</th><td>RPLidar C1, 360°, 12 m</td><td>ZED Mini stereo depth</td></tr>
+            <tr><th>Camera</th><td>SIYI A8 Mini gimbal</td><td>ZED Mini, fixed</td></tr>
+            <tr><th>Simulation</th><td>Gazebo</td><td>Isaac Sim twin</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="airframe">
+    <div class="wrap">
+      <h2>Airframe</h2>
+      <p class="sub">A quad-X cinewhoop with 5-inch props inside ducts, about 0.3 m across and about 0.8 kg all-up. The CAD is an Onshape assembly. The twin's vehicle model is built from the same CAD.</p>
+      <div class="cols">
+        <svg viewBox="0 0 440 480" role="img" aria-labelledby="af-t af-d" class="airframe">
+<title id="af-t">Raptor top view</title>
+<desc id="af-d">Four ducted rotors in quad-X order, with the ZED Mini, PMW3901 optical flow and LW20 rangefinder mounted under the frame, and the centre of mass marked.</desc>
+<rect class="plate" x="111" y="210" width="222" height="180" rx="22"/>
+<circle class="duct" cx="322" cy="230" r="72"/>
+<circle class="prop" cx="322" cy="230" r="68.6"/>
+<circle class="hub" cx="322" cy="230" r="15"/>
+<text class="mlabel" x="322" y="235" text-anchor="middle">M1</text>
+<circle class="duct" cx="121" cy="370" r="72"/>
+<circle class="prop" cx="121" cy="370" r="68.6"/>
+<circle class="hub" cx="121" cy="370" r="15"/>
+<text class="mlabel" x="121" y="375" text-anchor="middle">M2</text>
+<circle class="duct" cx="121" cy="230" r="72"/>
+<circle class="prop" cx="121" cy="230" r="68.6"/>
+<circle class="hub" cx="121" cy="230" r="15"/>
+<text class="mlabel" x="121" y="235" text-anchor="middle">M3</text>
+<circle class="duct" cx="322" cy="370" r="72"/>
+<circle class="prop" cx="322" cy="370" r="68.6"/>
+<circle class="hub" cx="322" cy="370" r="15"/>
+<text class="mlabel" x="322" y="375" text-anchor="middle">M4</text>
+<rect class="sens zed" x="151" y="150" width="125" height="30" rx="6"/>
+<g class="badge"><circle cx="214" cy="165" r="9"/><text x="214" y="169" text-anchor="middle">1</text></g>
+<rect class="sens" x="213" y="352" width="18" height="18" rx="3"/>
+<g class="badge"><circle cx="222" cy="361" r="9"/><text x="222" y="365" text-anchor="middle">2</text></g>
+<rect class="sens" x="207" y="387" width="30" height="20" rx="3"/>
+<g class="badge"><circle cx="222" cy="397" r="9"/><text x="222" y="401" text-anchor="middle">3</text></g>
+<g class="com"><circle cx="220" cy="290" r="7"/><path d="M213 290H227M220 283V297"/></g>
+<g class="axis"><path d="M220 22V54"/><path d="M214 32L220 22L226 32"/><text x="232" y="40">front</text></g>
+<g class="axis"><path d="M40 458H140"/><path d="M40 453V463M140 453V463"/><text x="90" y="474" text-anchor="middle">10 cm</text></g>
+</svg>
+        <ul class="legend">
+          <li><span class="n">1</span><div><b>ZED Mini</b><span>Stereo camera under the front of the frame. Gives depth and visual-inertial odometry.</span></div></li>
+          <li><span class="n">2</span><div><b>PMW3901 optical flow</b><span>Faces down. Gives horizontal velocity.</span></div></li>
+          <li><span class="n">3</span><div><b>LW20/C rangefinder</b><span>Faces down, 5 cm to 100 m. Gives height above the floor.</span></div></li>
+          <li><span class="n com">+</span><div><b>Centre of mass</b><span>A placeholder until the drone is weighed. Every offset in the diagram moves with it.</span></div></li>
+        </ul>
+      </div>
+      <p class="note">Top view, to scale, from the CAD mounts and the PX4 control-allocation parameters. Motors M1 to M4 follow PX4 quad-X order. Dashed parts sit under the frame.</p>
+
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr><th>Frame</th><td>5" ducted cinewhoop, quad-X. Duct inner radius 68.6 mm, legs 14 cm</td></tr>
+            <tr><th>Flight controller</th><td>Pixracer (<code>px4_fmu-v4</code>), PX4 v1.17.0. Same tag as the sim's SITL</td></tr>
+            <tr><th>Companion</th><td>Jetson Orin NX, JetPack 7.2, Ubuntu 24.04</td></tr>
+            <tr><th>Software</th><td>ROS 2 Jazzy, MAVROS 2.15.1, Docker (arm64 on the Jetson), ZED SDK 5.4.1</td></tr>
+            <tr><th>Mass</th><td class="tbd">About 0.8 kg, an estimate. Not weighed yet</td></tr>
+            <tr><th>Motors, props, ESCs, battery</th><td class="tbd">Not recorded yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="gps-denied">
+    <div class="wrap">
+      <h2>Flying without GPS</h2>
+      <p class="sub">PX4's EKF2 fuses five sensors instead of GPS. This is the mix the twin flies today. The real drone's mix is confirmed on the bench.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Source</th><th>What EKF2 uses it for</th></tr></thead>
+          <tbody>
+            <tr><th>Barometer</th><td>Height reference</td></tr>
+            <tr><th>LW20/C rangefinder</th><td>Height aid and height above the floor. Also learns the barometer's bias</td></tr>
+            <tr><th>ZED Mini odometry</th><td>3D velocity, from visual-inertial tracking</td></tr>
+            <tr><th>PMW3901 optical flow</th><td>Horizontal velocity</td></tr>
+            <tr><th>Magnetometer</th><td>Yaw</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">In simulation, a 359 m flight stayed within 1.76 m of ground truth (0.93 m RMS). The camera alone drifted 40 m and 209° on the same flight. This has not been repeated on the real drone.</p>
+    </div>
+  </section>
+
+  <section id="twin">
+    <div class="wrap">
+      <h2>One drone, two bodies</h2>
+      <p class="sub">The twin is only a twin if the code above the hardware does not change. Mission code talks to one fixed set of ROS 2 topics, frames and units. It does not know which body is underneath.</p>
+      <div class="twin">
+        <div>
+          <h3>Simulation</h3>
+          <ul>
+            <li>Isaac Sim 6.0 with Pegasus</li>
+            <li>PX4 SITL, same v1.17.0 tag</li>
+            <li>ZED Mini twin streaming into the real ZED SDK</li>
+            <li>Rangefinder, flow and IMU modelled</li>
+            <li>Vehicle USD built from the Onshape CAD</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Real drone</h3>
+          <ul>
+            <li>Pixracer running PX4 v1.17.0</li>
+            <li>Jetson Orin NX in Docker</li>
+            <li>ZED Mini on the same SDK and wrapper</li>
+            <li>LW20/C and PMW3901 on the flight controller</li>
+            <li>The machine described on this page</li>
+          </ul>
+        </div>
+      </div>
+      <p class="shared">Shared: <code>MAVROS</code> · <code>zed-bridge</code> · <code>bisg_vehicle</code> · one PX4 parameter file · one topic contract under <code>/drone_1/</code></p>
+      <p class="note">The simulator does not model everything. The rate-loop gains in the sim are tuned to a placeholder body and must never be loaded on the real flight controller. The sim's optical flow ignores floor texture and lighting. <a href="https://github.com/akashshingha850/raptor/blob/main/docs/twin.md">The full list of gaps</a> is in the docs.</p>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>What runs on it</h2>
+      <p class="sub">The drone is a platform. These projects fly on it or on its twin, and all of them use the same ROS 2 topics.</p>
+      <div class="links wide">
+        <a href="https://github.com/akashshingha850/ultrahack2026"><b>UltraHack 2026</b><span>Generation 1. Autonomous indoor search for smoke, a human and fire, then inspect and return. ArduPilot stack. Flew at Nokia Arena.</span></a>
+        <a href="https://github.com/akashshingha850/MRGCS"><b>MRGCS</b><span>Ground station in the browser or as a desktop app. Live ZED video, 3D visual-SLAM map, autonomous waypoint missions, barcode inventory scans, and a Sensors tab that picks which sensors EKF2 should trust.</span></a>
+        <a href="https://github.com/akashshingha850/kinetix"><b>Kinetix</b><span>The drone plans its own camera views to reconstruct rooms in fewer flights. In the twin, a 2-minute Warehouse tour registers every keyframe at 8 cm camera error. Real-drone flights come later.</span></a>
+        <a href="https://github.com/akashshingha850/rusko"><b>Rusko</b><span>A photorealistic 3D world of Rusko, Oulu, built from about 700 drone photos per season, summer and winter, for outdoor simulation.</span></a>
+        <a href="https://github.com/akashshingha850/bisg_isaac"><b>bisg_isaac</b><span>The twin itself: Isaac Sim, PX4, MAVROS and the ZED stack in Docker. The twin also boots 2 and 4 drones at once; the Raptor model flies as a single drone for now.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2>Where it stands</h2>
+      <div class="status">
+        <div>
+          <h3>Working in the twin</h3>
+          <ul>
+            <li>Arm, take off and land in Isaac Sim</li>
+            <li>GPS-denied flight on ZED, rangefinder, flow and barometer</li>
+            <li>Indoor 3D-capture flights for Kinetix</li>
+            <li>Ground control through MRGCS</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not measured on the real drone</h3>
+          <ul>
+            <li>All-up mass, centre of mass and inertia</li>
+            <li>Thrust curve and the rate-loop tune</li>
+            <li>Motors, props, ESCs and battery</li>
+            <li>Heading source indoors: magnetometer or ZED</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Next</h3>
+          <ul>
+            <li>Port the UltraHack mission and detector to this stack</li>
+            <li>Bench bring-up with props off</li>
+            <li>Run the Sensors analysis flight to choose the EKF2 sources</li>
+            <li>Offboard-loss failsafe for GPS-denied flight</li>
+            <li>Tethered hover and a 3 m square on visual odometry</li>
+            <li>Overlay the real trajectory on the sim's</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">This page follows the docs in the repository. The live to-do list is in the twin's repository.</p>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <h2>Docs</h2>
+      <div class="links">
+        <a href="https://github.com/akashshingha850/raptor/blob/main/docs/mission.md"><b>Mission</b><span>What RAPTOR is for, the two generations, what is not ported yet</span></a>
+        <a href="https://github.com/akashshingha850/raptor/blob/main/docs/hardware.md"><b>Hardware</b><span>Parts, wiring, sensor mounts, measurements still to take</span></a>
+        <a href="https://github.com/akashshingha850/raptor/blob/main/docs/twin.md"><b>Twin vs real</b><span>What is shared, what differs, known sim-to-real gaps</span></a>
+        <a href="https://github.com/akashshingha850/raptor/blob/main/docs/bring-up.md"><b>Bring-up</b><span>Bench checklist, first-flight gates, safety</span></a>
+      </div>
+      <p class="note">This repository used to hold the generation 1 vision-stack code and was rebuilt around generation 2.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Akash Shingha · <a href="https://akashshingha850.github.io">akashshingha850.github.io</a> · <a href="https://github.com/akashshingha850/raptor">Source</a></div>
+</footer>
+</body>
+</html>

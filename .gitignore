@@ -1,0 +1,17 @@
+# secrets and local config
+.env
+*.pem
+
+# flight logs and large binaries: keep them out of git, link from docs/
+*.ulg
+*.bag
+*.mcap
+*.mp4
+*.onnx
+*.engine
+*.tlog
+*.tlog.raw
+
+# editor / OS
+.DS_Store
+.vscode/
