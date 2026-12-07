@@ -8,44 +8,51 @@ import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
 
 // glTF axes: x right, y up, z back (so the ZED Mini at the front sits at -z). Offsets are metres at full explode.
 // `radial` multiplies by the sign of the part's own x and z, so each leg moves away from the centre.
+// `spread` pulls a group's parts apart vertically, by that factor times their height difference.
+// `order` is when the group leaves during the explode: 0 first. The frame never moves; everything else comes off it.
+// `side` puts the label in the left or right column; without it the label goes on whichever side the part is on.
+// `short` is the label text on the model; `name` is the list and the info panel.
+// `anchor: 'first'` hangs the label and leader on the first part instead of the group centre (for groups split in two).
 const GROUPS = [
-  { id: 'top', name: 'Top plate', off: [0, 0.17, 0],
+  { id: 'top', short: 'Top plate', name: 'Top plate', order: 0, off: [0, 0.16, 0], side: 'r',
     test: n => n === 'Component2',
     note: 'Flat plate over the four ducts, about 353 × 295 mm and 3 mm thick. It carries the motor mounts.' },
-  { id: 'walls', name: 'Side walls', off: [0, 0.09, 0], radial: [0.1, 0, 0],
+  { id: 'walls', short: 'Side walls', name: 'Side walls', order: 1, off: [0, 0.085, 0], radial: [0.075, 0, 0], anchor: 'first',
     test: n => n === 'left' || n === 'right',
     note: 'Two hex-lattice walls, 40 mm tall, that hold the top plate above the bottom frame.' },
-  { id: 'frame', name: 'Bottom frame and ducts', off: [0, 0, 0],
+  { id: 'frame', short: 'Frame + ducts', name: 'Bottom frame and ducts', order: -1, off: [0, 0, 0], side: 'l',
     test: n => n.includes('bottomframe'),
     note: 'The bottom plate with the four duct rings. Everything else hangs from or sits on it. Duct inner radius 68.6 mm.' },
-  { id: 'legs', name: 'Legs', off: [0, -0.07, 0], radial: [0.07, 0, 0.07],
+  { id: 'legs', short: 'Legs', name: 'Legs', order: 2, off: [0, -0.04, 0], radial: [0.06, 0, 0.05], anchor: 'first',
     test: n => /^tn__Part1_(f5|[234]_h7)$/.test(n) || n === 'tn__Part2_1_h7',
     note: 'Four U-shaped legs and a small tip piece. This CAD export carries the older 9.7 cm legs; the twin draws 14 cm legs over it.' },
-  { id: 'mount', name: 'Mounting plate', off: [0, -0.045, 0],
-    test: n => n.includes('MountingV3'),
-    note: 'Long plate under the bottom frame that the electronics bolt to.' },
-  { id: 'boards', name: 'Connectors and small parts', off: [0, -0.1, 0], spread: 3,
-    test: n => /MUB04HA0|HHF14A0002SAN|ADMI2E|^FIT_|^DZ$|^LED\d|^DY_|DIANYUAN|^M3X6|^MANIFOLD_SOLID/.test(n),
-    note: 'USB and board connectors, a pin header row, LEDs, a power module and M3 screws, from the vendors’ CAD models.' },
-  { id: 'compute', name: 'Jetson Orin NX', off: [0, -0.17, 0], spread: 5,
-    test: n => /ORIN_NX|P3636|^HXB_|^WAIK_/.test(n),
-    note: 'The companion computer, as CAD envelopes: module, heat sink and carrier. It hangs under the frame. Runs the ZED stack, MAVROS and the mission code.' },
-  { id: 'zed', name: 'ZED Mini', off: [0, -0.03, -0.14],
+  { id: 'zed', short: 'ZED Mini', name: 'ZED Mini', order: 3, off: [0, -0.005, -0.14],
     test: n => n.includes('ZEDMSTEP'),
     note: 'Stereo camera on the front, 125 mm wide with a 63 mm baseline. Gives visual-inertial odometry and depth over USB 3.' },
-  { id: 'lw20', name: 'LW20/C rangefinder', off: [0, -0.04, 0.14],
+  { id: 'lw20', short: 'LW20/C', name: 'LW20/C rangefinder', order: 3, off: [0, -0.015, 0.13],
     test: n => n.includes('LightwareLW20'),
     note: 'Lightware LW20/C, facing down at the rear. Height above the floor for the EKF.' },
-  { id: 'flow', name: 'PMW3901 optical flow', off: [0, -0.1, 0.07],
+  { id: 'mount', short: 'Mounting plate', name: 'Mounting plate', order: 4, off: [0, -0.06, 0], side: 'l',
+    test: n => n.includes('MountingV3'),
+    note: 'Long plate under the bottom frame that the electronics bolt to.' },
+  { id: 'flow', short: 'PMW3901 flow', name: 'PMW3901 optical flow', order: 4, off: [0, -0.1, 0.06], side: 'r',
     test: n => /^tn__Part[2-8]_f5$|^tn__Part1_1_h7$/.test(n) && n !== 'tn__Part2_1_h7',
     note: 'Holybro PMW3901 flow sensor under the frame, looking down. Horizontal velocity over a textured floor.' },
+  { id: 'boards', short: 'Connectors', name: 'Connectors and small parts', order: 5, off: [0, -0.115, -0.01], spread: 2, side: 'r',
+    test: n => /MUB04HA0|HHF14A0002SAN|ADMI2E|^FIT_|^DZ$|^LED\d|^DY_|DIANYUAN|^M3X6|^MANIFOLD_SOLID/.test(n),
+    note: 'USB and board connectors, a pin header row, LEDs, a power module and M3 screws, from the vendors’ CAD models.' },
+  { id: 'compute', short: 'Jetson Orin NX', name: 'Jetson Orin NX', order: 6, off: [0, -0.2, -0.01], spread: 3.5, side: 'l',
+    test: n => /ORIN_NX|P3636|^HXB_|^WAIK_/.test(n),
+    note: 'The companion computer, as CAD envelopes: module, heat sink and carrier. It hangs under the frame. Runs the ZED stack, MAVROS and the mission code.' },
 ];
+const LAST = Math.max(...GROUPS.map(g => g.order));
+const STAGGER = 0.42;                                 // share of the slider over which the groups set off in turn
 
 const $ = id => document.getElementById(id);
 const root = $('model-viewer');
 if (!root) throw new Error('no #model-viewer');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const stage = $('mv-stage'), status = $('mv-status'), tip = $('mv-tip');
+const stage = $('mv-stage'), status = $('mv-status'), tip = $('mv-tip'), labelLayer = $('mv-labels');
 
 function fail(msg) { status.textContent = msg; status.hidden = false; }
 
@@ -58,16 +65,33 @@ try {
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;         // soft contact shadow on the floor; only the floor receives
 renderer.domElement.setAttribute('role', 'img');
 renderer.domElement.setAttribute('aria-label', 'Interactive 3D model of the RAPTOR airframe. Drag to rotate. Use the explode slider to pull it apart.');
-stage.appendChild(renderer.domElement);
+stage.prepend(renderer.domElement);
 
+// ---- scene: image-based light, a key light that casts the floor shadow, a cool rim from behind -----
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
-const sun = new THREE.DirectionalLight(0xffffff, 1.3);
-sun.position.set(0.6, 1.4, 0.9);
+scene.environmentIntensity = 0.6;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4250, 0.45));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+sun.position.set(0.35, 1.4, 0.45);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.4, far: 3 });
+sun.shadow.radius = 10;
+sun.shadow.blurSamples = 20;
+sun.shadow.bias = -0.0004;
 scene.add(sun);
+const rim = new THREE.DirectionalLight(0xcfe8ff, 0.7);
+rim.position.set(-0.7, 0.45, -1);
+scene.add(rim);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.3 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -75,57 +99,64 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.enablePan = false;
 controls.enableZoom = false;            // wheel zoom would hijack page scroll; turned on after a click
-controls.minDistance = 0.3;
-controls.maxDistance = 1.8;
 controls.autoRotate = !reduced;
-controls.autoRotateSpeed = 1.0;
+controls.autoRotateSpeed = 0.8;
 renderer.domElement.style.touchAction = 'pan-y';   // vertical swipes still scroll the page on phones
 
-const TARGET = new THREE.Vector3(0, 0, 0);
-const fit = t => 1 + 0.75 * t;                       // camera distance factor so the exploded drone still fits
-let explode = 0, anim = null, visible = false, raf = 0, hoverGroup = null, selGroup = null;
 const BASE_DIR = new THREE.Vector3(0.62, 0.42, 0.66).normalize();
-camera.position.copy(TARGET).addScaledVector(BASE_DIR, 0.78);
-controls.target.copy(TARGET);
+camera.position.copy(BASE_DIR);
+controls.target.set(0, 0, 0);
 
-const groups = GROUPS.map(g => ({ ...g, parts: [], meshes: [] }));
+const groups = GROUPS.map(g => ({ ...g, parts: [], meshes: [], prog: 0, box: new THREE.Box3() }));
 const meshes = [];
+const allBox = new THREE.Box3();
+let explode = 0, anim = null, viewAnim = null, visible = false, raf = 0, hoverGroup = null, selGroup = null;
+let PARTS = [], shadowBase = 0.3, loaded = false, labelsOn = true, zoomK = 1, lastZoom = -1e9, lastT = 0, snapCam = true;
 
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.fov = w / h < 1 ? 42 : 30;                  // a little wider on portrait screens
+  camera.fov = w / h < 1 ? 40 : 30;                  // a little wider on portrait screens
   camera.updateProjectionMatrix();
   invalidate();
 }
 new ResizeObserver(resize).observe(stage);
 
+// ---- explode ----------------------------------------------------------------------------------
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const tmpBox = new THREE.Box3(), tmpV = new THREE.Vector3();
+
 function applyExplode() {
+  allBox.makeEmpty();
   for (const g of groups) {
-    const mean = g.parts.length ? g.parts.reduce((s, p) => s + p.cy, 0) / g.parts.length : 0;
+    g.prog = g.order < 0 ? 0 : clamp01((explode - (g.order / LAST) * STAGGER) / (1 - STAGGER));
+    const e = ease(g.prog);
+    const o = g.off, r = g.radial || [0, 0, 0];
+    g.box.makeEmpty();
     for (const p of g.parts) {
-      const o = g.off, r = g.radial || [0, 0, 0];
-      const sx = Math.sign(p.cx) || 1, sz = Math.sign(p.cz) || 1;
-      p.node.position.set(
-        (o[0] + r[0] * sx) * explode,
-        (o[1] + (g.spread ? (p.cy - mean) * g.spread : 0)) * explode,
-        (o[2] + r[2] * sz) * explode,
+      const sx = Math.sign(p.c.x) || 1, sz = Math.sign(p.c.z) || 1;
+      p.off.set(
+        (o[0] + r[0] * sx) * e,
+        (o[1] + (g.spread ? (p.c.y - g.meanY) * g.spread : 0)) * e,
+        (o[2] + r[2] * sz) * e,
       );
+      p.node.position.copy(p.base).add(p.off);
+      tmpBox.copy(p.box).translate(p.off);
+      g.box.union(tmpBox);
     }
+    allBox.union(g.box);
   }
+  floor.position.y = allBox.min.y - 0.012;
+  floor.material.opacity = shadowBase * (1 - 0.5 * explode);   // the stacked shadows of a spread model get muddy
+  updateTraces();
 }
 
-function setExplode(v, { keepView = false } = {}) {
-  const prev = explode;
-  explode = Math.min(1, Math.max(0, v));
-  applyExplode();
-  if (!keepView && prev !== explode) {               // keep the user's zoom, only rescale for the new extent
-    const off = camera.position.clone().sub(controls.target).multiplyScalar(fit(explode) / fit(prev));
-    controls.target.set(TARGET.x, TARGET.y + 0.01 * explode, TARGET.z);
-    camera.position.copy(controls.target).add(off);
-  }
+function setExplode(v) {
+  explode = clamp01(v);
+  if (loaded) applyExplode();
   slider.value = String(Math.round(explode * 100));
   slider.setAttribute('aria-valuetext', `Exploded ${Math.round(explode * 100)} percent`);
   $('mv-pct').textContent = Math.round(explode * 100) + '%';
@@ -133,28 +164,152 @@ function setExplode(v, { keepView = false } = {}) {
   invalidate();
 }
 
-const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 function tweenExplode(to) {
   if (reduced) return setExplode(to);
-  anim = { from: explode, to, t0: performance.now(), dur: 950 };
+  anim = { from: explode, to, t0: performance.now(), dur: 900 + 900 * Math.abs(to - explode) };
   invalidate();
 }
 
-// ---- appearance of hover and selection --------------------------------------------------------
-const accent = new THREE.Color();
-function paint() {
-  accent.set(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0f766e');
+// Dashed leaders from where each part sits in the assembly to where it is now, as in a drawn exploded view.
+// One per part for groups that split outward (walls, legs), one per group centre otherwise.
+const traceGeo = new THREE.BufferGeometry();
+const traceMat = new THREE.LineDashedMaterial({ dashSize: 0.007, gapSize: 0.005, transparent: true, opacity: 0.55, depthWrite: false });
+const traces = new THREE.LineSegments(traceGeo, traceMat);
+traces.renderOrder = 2;
+traces.frustumCulled = false;
+scene.add(traces);
+let traceSrc = [];
+
+function buildTraces() {
+  traceSrc = [];
   for (const g of groups) {
-    const on = g === hoverGroup || g === selGroup;
-    const dim = selGroup && g !== selGroup;
+    if (g.order < 0) continue;
+    if (g.radial) for (const p of g.parts) traceSrc.push({ g, parts: [p] });
+    else traceSrc.push({ g, parts: g.parts });
+  }
+  traceGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(traceSrc.length * 6), 3));
+}
+
+function updateTraces() {
+  const pos = traceGeo.getAttribute('position');
+  if (!pos) return;
+  traceSrc.forEach((t, i) => {
+    const a = tmpV.set(0, 0, 0);
+    for (const p of t.parts) a.add(p.c);
+    a.divideScalar(t.parts.length);
+    pos.setXYZ(i * 2, a.x, a.y, a.z);
+    for (const p of t.parts) a.add(p.off.clone().divideScalar(t.parts.length));
+    pos.setXYZ(i * 2 + 1, a.x, a.y, a.z);
+  });
+  pos.needsUpdate = true;
+  traces.computeLineDistances();
+  traces.visible = explode > 0.01;
+}
+
+// ---- camera framing ---------------------------------------------------------------------------
+// The distance that fits the corners of the given parts' boxes, checked from eight headings around the vertical at
+// the current elevation. Taking the worst heading keeps the distance still while the model spins. `gutter` is the
+// share of the width kept free on each side for the label columns.
+const camDir = new THREE.Vector3(), wantTarget = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0), fR = new THREE.Vector3(), fU = new THREE.Vector3(), fD = new THREE.Vector3(), fQ = new THREE.Vector3();
+const corner = new THREE.Vector3();
+function fitDistance(parts, centre, gutter = 0) {
+  const vt = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), ht = vt * camera.aspect * (1 - 2 * gutter);
+  let need = 0;
+  for (let a = 0; a < 8; a++) {
+    fD.copy(camDir).applyAxisAngle(UP, (a * Math.PI) / 4);
+    fR.crossVectors(UP, fD);
+    if (fR.lengthSq() < 1e-6) fR.set(1, 0, 0); else fR.normalize();
+    fU.crossVectors(fD, fR);
+    for (const p of parts) {
+      for (let i = 0; i < 8; i++) {
+        corner.set(i & 1 ? p.box.max.x : p.box.min.x, i & 2 ? p.box.max.y : p.box.min.y, i & 4 ? p.box.max.z : p.box.min.z);
+        fQ.copy(corner).add(p.off).sub(centre);
+        const d = fQ.dot(fD);
+        need = Math.max(need, Math.abs(fQ.dot(fR)) / ht + d, Math.abs(fQ.dot(fU)) / vt + d);
+      }
+    }
+  }
+  return need * 1.05;
+}
+const allParts = () => groups.flatMap(g => g.parts);
+// Labels on the model need side room; they fade in with the explode, so the room opens up with them.
+const labelRoom = () => (stage.clientWidth >= 540 ? (selGroup ? 1 : labelsOn ? clamp01((explode - 0.3) / 0.4) : 0) : 0);
+
+// Ease the camera toward its framing every frame. A wheel or pinch zoom changes zoomK, a factor on top of the fit,
+// so the user's zoom survives exploding and selecting.
+function updateRig(dt, now) {
+  camDir.copy(camera.position).sub(controls.target);
+  let dist = camDir.length();
+  camDir.divideScalar(dist || 1);
+  const gutter = 125 / Math.max(stage.clientWidth, 1) * labelRoom();
+  allBox.getCenter(wantTarget);
+  const full = fitDistance(PARTS, wantTarget, gutter);
+  let want = full;
+  if (selGroup) {
+    selGroup.box.getCenter(wantTarget);
+    want = THREE.MathUtils.clamp(fitDistance(selGroup.parts, wantTarget, gutter) * 1.8, full * 0.42, full);
+  }
+  controls.minDistance = want * 0.35;
+  controls.maxDistance = want * 2.6;
+  const k = snapCam || reduced ? 1 : 1 - Math.exp(-dt * 6);
+  if (now - lastZoom < 450) zoomK = THREE.MathUtils.clamp(dist / want, 0.35, 2.6);
+  else dist += (want * zoomK - dist) * k;
+  const moved = controls.target.distanceTo(wantTarget);
+  controls.target.lerp(wantTarget, k);
+  camera.position.copy(controls.target).addScaledVector(camDir, dist);
+  snapCam = false;
+  return moved > 1e-4 || Math.abs(dist - want * zoomK) > 1e-4;
+}
+
+const VIEWS = { iso: [0.62, 0.42, 0.66], top: [0, 1, 0.02], front: [0, 0.12, -1], side: [1, 0.12, 0], under: [0.25, -1, 0.35] };
+function goView(name) {
+  setSpin(false);
+  const to = new THREE.Vector3(...VIEWS[name]).normalize();
+  const from = camera.position.clone().sub(controls.target).normalize();
+  viewAnim = { from, q: new THREE.Quaternion().setFromUnitVectors(from, to), t0: performance.now(), dur: reduced ? 0 : 750 };
+  invalidate();
+}
+const qI = new THREE.Quaternion(), qT = new THREE.Quaternion();
+function stepView(now) {
+  const k = viewAnim.dur ? ease(Math.min(1, (now - viewAnim.t0) / viewAnim.dur)) : 1;
+  const d = camera.position.distanceTo(controls.target);
+  qT.copy(qI).slerp(viewAnim.q, k);
+  camera.position.copy(controls.target).addScaledVector(viewAnim.from.clone().applyQuaternion(qT), d);
+  if (k >= 1) { viewAnim = null; return false; }
+  return true;
+}
+
+// ---- appearance of hover and selection --------------------------------------------------------
+// With a part selected the rest turns to an x-ray: near-clear faces with faint edges, so the part reads in context.
+const accent = new THREE.Color();
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32 });
+const edgeGhost = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.28, depthWrite: false });
+const edgeHot = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.95 });
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function paint() {
+  accent.set(css('--accent') || '#0f766e');
+  const dark = new THREE.Color(css('--bg') || '#fff').getHSL({}).l < 0.5;
+  edgeGhost.color.set(css('--muted') || '#888');
+  edgeHot.color.copy(accent);
+  traceMat.color.copy(accent);
+  traceMat.opacity = selGroup ? 0.25 : 0.6;
+  shadowBase = dark ? 0.55 : 0.22;
+  floor.material.opacity = shadowBase * (1 - 0.5 * explode);
+  for (const g of groups) {
+    const sel = g === selGroup, hot = sel || g === hoverGroup, ghost = !!selGroup && !hot;
     for (const m of g.meshes) {
       const mat = m.material;
       mat.emissive.copy(accent);
-      mat.emissiveIntensity = on ? 0.55 : 0;
-      mat.transparent = !!dim;
-      mat.opacity = dim ? 0.16 : 1;
-      mat.depthWrite = !dim;
+      mat.emissiveIntensity = sel ? 0.22 : hot ? 0.45 : 0;
+      mat.transparent = ghost;
+      mat.opacity = ghost ? 0.06 : 1;
+      mat.depthWrite = !ghost;
+      m.castShadow = !ghost;
+      if (m.userData.edges) m.userData.edges.material = hot ? edgeHot : ghost ? edgeGhost : edgeMat;
     }
+    g.label?.classList.toggle('on', hot);
+    g.leader?.classList.toggle('on', hot);
   }
   document.querySelectorAll('#mv-list button').forEach(b => {
     const g = groups.find(x => x.id === b.dataset.id);
@@ -173,12 +328,90 @@ function select(g) {
     info.innerHTML = '';
     const h = document.createElement('b'); h.textContent = selGroup.name;
     const p = document.createElement('span'); p.textContent = selGroup.note;
-    const n = document.createElement('em'); n.textContent = `${selGroup.parts.length} CAD part${selGroup.parts.length === 1 ? '' : 's'}`;
+    const n = document.createElement('em'); n.textContent = `${selGroup.parts.length} CAD part${selGroup.parts.length === 1 ? '' : 's'} · Esc or click empty space to clear`;
     info.append(h, p, n);
   } else {
     info.textContent = 'Pick a part from the list or click it in the model.';
   }
   paint();
+}
+
+function setHover(g) {
+  if (g === hoverGroup) return;
+  hoverGroup = g;
+  paint();
+}
+
+// ---- labels -----------------------------------------------------------------------------------
+// Callouts as in a drawn exploded view: a dot on each group, a leader to a label in a column beside the model.
+// Shown once a group has come off the frame, and always for the selected one. They duplicate the list buttons for
+// pointer users, so they stay out of the tab order and the accessibility tree.
+const SVGNS = 'http://www.w3.org/2000/svg';
+const leaders = document.createElementNS(SVGNS, 'svg');
+leaders.setAttribute('class', 'mv-leaders');
+labelLayer.appendChild(leaders);
+const proj = new THREE.Vector3();
+function buildLabels() {
+  for (const g of groups) {
+    const el = document.createElement('div');
+    el.className = 'mv-label';
+    el.textContent = g.short;
+    el.addEventListener('click', () => select(g));
+    el.addEventListener('pointerenter', () => setHover(g));
+    el.addEventListener('pointerleave', () => setHover(null));
+    labelLayer.appendChild(el);
+    const path = document.createElementNS(SVGNS, 'path'), dot = document.createElementNS(SVGNS, 'circle');
+    dot.setAttribute('r', '3.5');
+    leaders.append(path, dot);
+    Object.assign(g, { label: el, leader: path, dot });
+  }
+}
+const toScreen = (v, w, h) => [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h];
+function updateLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight, roomy = w >= 540;
+  leaders.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  // Screen extent of the model, from the projected part boxes, so the columns sit just clear of it.
+  let minX = Infinity, maxX = -Infinity;
+  for (const p of selGroup ? selGroup.parts : PARTS) {
+    for (let i = 0; i < 8; i++) {
+      proj.set(i & 1 ? p.box.max.x : p.box.min.x, i & 2 ? p.box.max.y : p.box.min.y, i & 4 ? p.box.max.z : p.box.min.z).add(p.off).project(camera);
+      const x = (proj.x + 1) / 2 * w;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+    }
+  }
+  const mid = (minX + maxX) / 2, cols = { l: [], r: [] };
+  for (const g of groups) {
+    const show = roomy && (selGroup ? g === selGroup : labelsOn && (g.order < 0 ? explode : g.prog) > 0.65);
+    g.label.classList.toggle('show', show);
+    g.leader.style.display = g.dot.style.display = show ? '' : 'none';
+    if (!show) continue;
+    const src = g.anchor === 'first' ? [g.parts[0]] : g.parts;
+    proj.set(0, 0, 0);
+    for (const p of src) proj.add(p.c).add(p.off);
+    const [x, y] = toScreen(proj.divideScalar(src.length).project(camera), w, h);
+    let side = g.side;
+    if (!side || selGroup) {                          // auto side, with a little hysteresis so it does not flicker
+      if (!g.autoSide || Math.abs(x - mid) > 12) g.autoSide = x < mid ? 'l' : 'r';
+      side = g.autoSide;
+    }
+    cols[side].push({ g, x, y, lw: g.label.offsetWidth });
+  }
+  const GAP = 26, PAD = 14;
+  for (const side of ['l', 'r']) {
+    const col = cols[side].sort((a, b) => a.y - b.y);
+    for (let i = 0; i < col.length; i++) col[i].ly = Math.max(col[i].y, i ? col[i - 1].ly + GAP : PAD);   // push down past the one above
+    for (let i = col.length - 1; i >= 0; i--) col[i].ly = Math.min(col[i].ly, i < col.length - 1 ? col[i + 1].ly - GAP : h - PAD);   // and back up off the bottom
+    for (const c of col) {
+      const edge = side === 'l' ? Math.max(c.lw + 8, minX - 18) : Math.min(w - c.lw - 8, maxX + 18);
+      const knee = side === 'l' ? edge + 10 : edge - 10;
+      c.g.label.classList.toggle('l', side === 'l');
+      c.g.label.style.transform = `translate(${(side === 'l' ? edge - c.lw : edge).toFixed(1)}px, ${c.ly.toFixed(1)}px)`;
+      c.g.leader.setAttribute('d', `M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${knee.toFixed(1)} ${c.ly.toFixed(1)}H${edge.toFixed(1)}`);
+      c.g.dot.setAttribute('cx', c.x.toFixed(1));
+      c.g.dot.setAttribute('cy', c.y.toFixed(1));
+    }
+  }
 }
 
 // ---- picking ----------------------------------------------------------------------------------
@@ -193,117 +426,158 @@ function pick(ev) {
   return hit ? hit.object.userData.group : null;
 }
 let down = null, pending = null;
-renderer.domElement.addEventListener('pointerdown', e => {
+const canvas = renderer.domElement;
+canvas.addEventListener('pointerdown', e => {
   down = { x: e.clientX, y: e.clientY, t: performance.now() };
   controls.enableZoom = true;
+  viewAnim = null;
 });
-renderer.domElement.addEventListener('pointerup', e => {
+canvas.addEventListener('pointerup', e => {
   if (!down) return;
   const click = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && performance.now() - down.t < 400;
   down = null;
   if (click) { const g = pick(e); if (g) select(g); else if (selGroup) select(selGroup); }
 });
-renderer.domElement.addEventListener('pointermove', e => {
+canvas.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || e.buttons) return;
   pending = e;
   if (!raf) invalidate();
-  tip.style.transform = `translate(${e.clientX - stage.getBoundingClientRect().left + 14}px, ${e.clientY - stage.getBoundingClientRect().top + 14}px)`;
+  const r = stage.getBoundingClientRect();
+  tip.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 14}px)`;
 });
-renderer.domElement.addEventListener('pointerleave', () => {
+canvas.addEventListener('pointerleave', () => {
   pending = null;
   controls.enableZoom = false;
-  if (hoverGroup) { hoverGroup = null; tip.hidden = true; paint(); }
+  tip.hidden = true;
+  setHover(null);
 });
-controls.addEventListener('start', () => { controls.autoRotate = false; });
+canvas.addEventListener('wheel', () => { if (controls.enableZoom) lastZoom = performance.now(); }, { passive: true });
+canvas.addEventListener('touchmove', e => { if (e.touches.length > 1) lastZoom = performance.now(); }, { passive: true });
+controls.addEventListener('start', () => setSpin(false));
+root.addEventListener('keydown', e => { if (e.key === 'Escape' && selGroup) select(selGroup); });
 
 // ---- loop -------------------------------------------------------------------------------------
 function invalidate() { if (!raf && visible) raf = requestAnimationFrame(frame); }
 function frame(now) {
   raf = 0;
+  const dt = Math.min(0.05, (now - (lastT || now)) / 1000);
+  lastT = now;
   let again = false;
   if (anim) {
     const k = Math.min(1, (now - anim.t0) / anim.dur);
-    setExplode(anim.from + (anim.to - anim.from) * ease(k));
+    setExplode(anim.from + (anim.to - anim.from) * k);   // linear here; each group eases on its own leg of the run
     if (k < 1) again = true; else anim = null;
   }
   if (pending) {
     const g = pick(pending); pending = null;
     if (g !== hoverGroup) {
-      hoverGroup = g;
       tip.hidden = !g;
       if (g) tip.textContent = g.name;
-      renderer.domElement.style.cursor = g ? 'pointer' : '';
-      paint();
+      canvas.style.cursor = g ? 'pointer' : '';
+      setHover(g);
     }
+  }
+  if (loaded) {
+    if (viewAnim && stepView(now)) again = true;
+    if (updateRig(dt, now)) again = true;
   }
   if (controls.update() || controls.autoRotate) again = true;
   renderer.render(scene, camera);
-  if (again) invalidate();
+  if (loaded) updateLabels();
+  if (again) invalidate(); else lastT = 0;
 }
 new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) invalidate(); }, { rootMargin: '100px' }).observe(stage);
 
 // ---- controls ---------------------------------------------------------------------------------
-const slider = $('mv-explode'), toggle = $('mv-toggle');
+const slider = $('mv-explode'), toggle = $('mv-toggle'), spinBtn = $('mv-spin'), labelBtn = $('mv-labels-btn');
 slider.addEventListener('input', () => { anim = null; setExplode(slider.value / 100); });
 toggle.addEventListener('click', () => tweenExplode(explode > 0.5 ? 0 : 1));
-const VIEWS = { iso: [0.62, 0.42, 0.66], top: [0, 1, 0.001], front: [0, 0.12, -1], side: [1, 0.12, 0], under: [0.25, -1, 0.35] };
-document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
-  controls.autoRotate = false;
-  const d = camera.position.distanceTo(controls.target);
-  camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(...VIEWS[b.dataset.view]).normalize(), d);
-  controls.update(); invalidate();
-}));
-$('mv-spin').addEventListener('click', e => {
-  controls.autoRotate = !controls.autoRotate;
-  e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate));
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
+function setSpin(on) {
+  controls.autoRotate = on;
+  spinBtn.setAttribute('aria-pressed', String(on));
   invalidate();
-});
-$('mv-spin').setAttribute('aria-pressed', String(controls.autoRotate));
+}
+spinBtn.addEventListener('click', () => setSpin(!controls.autoRotate));
+setSpin(controls.autoRotate);
+function setLabels(on) {
+  labelsOn = on;
+  labelBtn.setAttribute('aria-pressed', String(on));
+  invalidate();
+}
+labelBtn.addEventListener('click', () => setLabels(!labelsOn));
+setLabels(true);
 
 const list = $('mv-list');
 for (const g of groups) {
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.dataset.id = g.id; b.textContent = g.name; b.setAttribute('aria-pressed', 'false');
   b.addEventListener('click', () => select(g));
-  b.addEventListener('pointerenter', () => { hoverGroup = g; paint(); });
-  b.addEventListener('pointerleave', () => { hoverGroup = null; paint(); });
-  b.addEventListener('focus', () => { hoverGroup = g; paint(); });
-  b.addEventListener('blur', () => { hoverGroup = null; paint(); });
+  b.addEventListener('pointerenter', () => setHover(g));
+  b.addEventListener('pointerleave', () => setHover(null));
+  b.addEventListener('focus', () => setHover(g));
+  b.addEventListener('blur', () => setHover(null));
   li.appendChild(b); list.appendChild(li);
+}
+
+// CAD feature edges, built a few meshes at a time after the first frame so the model shows up without waiting.
+function buildEdges(queue) {
+  const t0 = performance.now();
+  while (queue.length && performance.now() - t0 < 12) {
+    const { mesh, geo } = queue.pop();
+    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 35), edgeMat);
+    lines.raycast = () => {};
+    mesh.add(lines);
+    mesh.userData.edges = lines;
+    geo.dispose();
+  }
+  paint();
+  if (queue.length) setTimeout(() => buildEdges(queue), 0);
 }
 
 // ---- load -------------------------------------------------------------------------------------
 new GLTFLoader().load('model/raptor.glb', gltf => {
-  const unmatched = [];
+  const unmatched = [], edgeQueue = [];
   let top = gltf.scene;                                   // trimesh wraps the parts in one 'world' node
   while (top.children.length === 1 && top.children[0].children.length) top = top.children[0];
+  gltf.scene.updateMatrixWorld(true);
   for (const node of [...top.children]) {
     const g = groups.find(x => x.test(node.name));
     if (!g) { unmatched.push(node.name); node.visible = false; continue; }
-    const box = new THREE.Box3().setFromObject(node), c = box.getCenter(new THREE.Vector3());
-    g.parts.push({ node, cx: c.x, cy: c.y, cz: c.z });
+    const box = new THREE.Box3().setFromObject(node);
+    g.parts.push({ node, box, c: box.getCenter(new THREE.Vector3()), base: node.position.clone(), off: new THREE.Vector3() });
     node.traverse(o => {
       if (!o.isMesh) return;
-      o.geometry.deleteAttribute('normal');
+      edgeQueue.push({ mesh: o, geo: o.geometry });
       o.geometry = toCreasedNormals(o.geometry, Math.PI / 6);   // crisp CAD edges, smooth curves
       o.material = o.material.clone();
       o.material.side = THREE.DoubleSide;
+      o.material.roughness = 0.6;
+      o.material.metalness = 0.05;
+      o.castShadow = true;
       o.userData.group = g;
       g.meshes.push(o); meshes.push(o);
     });
   }
+  for (const g of groups) g.meanY = g.parts.length ? g.parts.reduce((s, p) => s + p.c.y, 0) / g.parts.length : 0;
   if (unmatched.length) console.warn('RAPTOR viewer: parts with no group', unmatched);
   scene.add(gltf.scene);
+  PARTS = allParts();
+  loaded = true;
+  buildTraces();
+  buildLabels();
   status.hidden = true;
   document.querySelectorAll('.mv-ui').forEach(e => { e.hidden = false; });
-  select(null);
   const q = new URLSearchParams(location.search);
-  setExplode(0, { keepView: true });
-  if (q.has('explode')) setExplode(Number(q.get('explode')) / 100);   // deep link: ?explode=100#model
-  if (q.get('spin') === '0') { controls.autoRotate = false; $('mv-spin').setAttribute('aria-pressed', 'false'); }   // for screenshots and tests
+  if (q.get('spin') === '0') setSpin(false);              // for screenshots and tests
+  if (q.get('labels') === '0') setLabels(false);
+  select(null);
+  setExplode(q.has('explode') ? Number(q.get('explode')) / 100 : 0);   // deep link: ?explode=100#model
   if (q.get('select')) select(groups.find(x => x.id === q.get('select')) || null);
+  if (q.get('view') in VIEWS) { camera.position.copy(new THREE.Vector3(...VIEWS[q.get('view')]).normalize()); }
+  snapCam = true;
   resize();
-  paint();
+  setTimeout(() => buildEdges(edgeQueue), 50);
 }, ev => {
   if (ev.total) status.textContent = `Loading the 3D model… ${Math.round(100 * ev.loaded / ev.total)}%`;
 }, err => { console.error(err); fail('The 3D model did not load. The top-view drawing above shows the same layout.'); });

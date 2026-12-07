@@ -140,11 +140,12 @@
         <div class="mv-stage" id="mv-stage">
           <p class="mv-status" id="mv-status" role="status">Loading the 3D model…</p>
           <noscript><p class="mv-status">The 3D model needs JavaScript. The top-view drawing above shows the same layout.</p></noscript>
+          <div class="mv-labels" id="mv-labels" aria-hidden="true"></div>
           <div class="mv-tip" id="mv-tip" hidden></div>
         </div>
         <div class="mv-bar mv-ui" hidden>
           <button type="button" class="btn" id="mv-toggle">Explode</button>
-          <label class="mv-slider">Explode <input type="range" id="mv-explode" min="0" max="100" value="0" aria-valuetext="Exploded 0 percent"><output id="mv-pct">0%</output></label>
+          <label class="mv-slider"><span class="vh">Explode</span> <input type="range" id="mv-explode" min="0" max="100" value="0" aria-valuetext="Exploded 0 percent"><output id="mv-pct">0%</output></label>
           <span class="mv-views" role="group" aria-label="Camera view">
             <button type="button" class="btn" data-view="iso">3D</button>
             <button type="button" class="btn" data-view="top">Top</button>
@@ -152,6 +153,7 @@
             <button type="button" class="btn" data-view="side">Side</button>
             <button type="button" class="btn" data-view="under">Under</button>
           </span>
+          <button type="button" class="btn" id="mv-labels-btn" aria-pressed="true">Labels</button>
           <button type="button" class="btn" id="mv-spin" aria-pressed="false">Spin</button>
         </div>
         <aside class="mv-side mv-ui" hidden aria-label="Parts">
