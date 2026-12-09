@@ -5,7 +5,8 @@
     .venv/bin/python tools/export_site_model.py --bisg ~/path/to/bisg_isaac
 
 Reads docker/sim/assets/vehicles/raptor/raptor_visual.usd (the raw CAD as USD, assembly "Setup") and skips the parts
-hidden in Onshape (cad/onshape_hidden.json). Rotates it into the body frame (rotate_z_deg 90 in raptor.yaml) and then
+hidden in Onshape (cad/onshape_hidden.json), except those in SHOW, which are drawn one node per mesh so each piece keeps
+its colour. Rotates it into the body frame (rotate_z_deg 90 in raptor.yaml) and then
 into glTF axes (x right, y up, z back, so the front, with the ZED Mini, is -z). The model is centred on its bounding box.
 The part groups and explode offsets live in site/viewer.js and match parts by node name, so check them after a re-export.
 """
@@ -23,6 +24,7 @@ ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "
 args = ap.parse_args()
 asset = os.path.join(args.bisg, "docker/sim/assets/vehicles/raptor")
 hidden = json.load(open(os.path.join(asset, "cad/onshape_hidden.json")))["exclude"]
+SHOW = ["CameraMainMountv3"]  # hidden in Onshape, drawn anyway: the SIYI A8 Mini gimbal camera on its mount
 stage = Usd.Stage.Open(os.path.join(asset, "raptor_visual.usd"))
 xc = UsdGeom.XformCache()
 
@@ -32,7 +34,8 @@ parts = []
 with np.errstate(all="ignore"):  # numpy 2 on Apple Accelerate prints spurious matmul warnings
     for ch in stage.GetPrimAtPath("/raptor/Setup").GetChildren():
         name = ch.GetName()
-        if ch.GetTypeName() != "Xform" or any(h in name for h in hidden):
+        show = any(s in name for s in SHOW)
+        if ch.GetTypeName() != "Xform" or (any(h in name for h in hidden) and not show):
             continue
         V, T, off, col = [], [], 0, (0.75, 0.75, 0.75)
         for q in Usd.PrimRange(ch):
@@ -50,6 +53,10 @@ with np.errstate(all="ignore"):  # numpy 2 on Apple Accelerate prints spurious m
                 sh = UsdShade.Shader(mat.GetPrim().GetChild("PreviewSurface"))
                 if sh and sh.GetInput("diffuseColor"):
                     col = tuple(sh.GetInput("diffuseColor").Get())
+            if show:
+                parts.append((f"{name}_{len([p for p in parts if p[0].startswith(name)])}",
+                              (M @ pts.T).T, np.array(tris), col))
+                continue
             V.append(pts)
             T.append(np.array(tris) + off)
             off += len(pts)

@@ -14,36 +14,25 @@ import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
 // `short` is the label text on the model; `name` is the list and the info panel.
 // `anchor: 'first'` hangs the label and leader on the first part instead of the group centre (for groups split in two).
 const GROUPS = [
-  { id: 'top', short: 'Top plate', name: 'Top plate', order: 0, off: [0, 0.16, 0], side: 'r',
-    test: n => n === 'Component2',
-    note: 'Flat plate over the four ducts, about 353 × 295 mm and 3 mm thick. It carries the motor mounts.' },
-  { id: 'walls', short: 'Side walls', name: 'Side walls', order: 1, off: [0, 0.085, 0], radial: [0.075, 0, 0], anchor: 'first',
-    test: n => n === 'left' || n === 'right',
-    note: 'Two hex-lattice walls, 40 mm tall, that hold the top plate above the bottom frame.' },
-  { id: 'frame', short: 'Frame + ducts', name: 'Bottom frame and ducts', order: -1, off: [0, 0, 0], side: 'l',
-    test: n => n.includes('bottomframe'),
-    note: 'The bottom plate with the four duct rings. Everything else hangs from or sits on it. Duct inner radius 68.6 mm.' },
-  { id: 'legs', short: 'Legs', name: 'Legs', order: 2, off: [0, -0.04, 0], radial: [0.06, 0, 0.05], anchor: 'first',
-    test: n => /^tn__Part1_(f5|[234]_h7)$/.test(n) || n === 'tn__Part2_1_h7',
-    note: 'Four U-shaped legs and a small tip piece. This CAD export carries the older 9.7 cm legs; the twin draws 14 cm legs over it.' },
-  { id: 'zed', short: 'ZED Mini', name: 'ZED Mini', order: 3, off: [0, -0.005, -0.14],
+  { id: 'frame', short: 'Frame', name: 'Frame', order: -1, off: [0, 0, 0], side: 'l',
+    test: n => n.includes('bottomframe') || n === 'Component2' || n === 'left' || n === 'right' || n.includes('MountingV3')
+      || /^tn__Part1_(f5|[234]_h7)$/.test(n) || n === 'tn__Part2_1_h7',
+    note: 'The airframe as one piece: the bottom plate with the four duct rings (inner radius 68.6 mm), two hex-lattice side walls 40 mm tall, and the top plate over the ducts, about 353 × 295 mm, that carries the motor mounts. Underneath, a long mounting plate that the electronics bolt to, and four U-shaped legs. Everything else hangs from or sits on it. This CAD export carries the older 9.7 cm legs; the twin draws 14 cm legs over it.' },
+  { id: 'compute', short: 'Jetson Orin NX', name: 'Jetson Orin NX and connectors', order: 2, off: [0, -0.17, -0.01], side: 'l',
+    test: n => /ORIN_NX|P3636|^HXB_|^WAIK_|MUB04HA0|HHF14A0002SAN|ADMI2E|^FIT_|^DZ$|^LED\d|^DY_|DIANYUAN|^M3X6|^MANIFOLD_SOLID/.test(n),
+    note: 'The companion computer, as CAD envelopes: module, heat sink and carrier, with its USB and board connectors, a pin header row, LEDs, a power module and M3 screws from the vendors’ CAD models. It hangs under the frame. Runs the ZED stack, MAVROS and the mission code.' },
+  { id: 'zed', short: 'ZED Mini', name: 'ZED Mini', order: 0, off: [0, -0.005, -0.14],
     test: n => n.includes('ZEDMSTEP'),
     note: 'Stereo camera on the front, 125 mm wide with a 63 mm baseline. Gives visual-inertial odometry and depth over USB 3.' },
-  { id: 'lw20', short: 'LW20/C', name: 'LW20/C rangefinder', order: 3, off: [0, -0.015, 0.13],
+  { id: 'siyi', short: 'SIYI A8 Mini', name: 'SIYI A8 Mini gimbal', order: 1, off: [0, -0.09, -0.06], side: 'r',
+    test: n => n.includes('CameraMainMount'),
+    note: 'SIYI A8 Mini gimbal camera on its damped mount, under the front of the frame behind the ZED Mini. The Onshape assembly marks it hidden and the twin leaves it out; it is drawn here from the same CAD.' },
+  { id: 'lw20', short: 'LW20/C', name: 'LW20/C rangefinder', order: 0, off: [0, -0.015, 0.13],
     test: n => n.includes('LightwareLW20'),
-    note: 'Lightware LW20/C, facing down at the rear. Height above the floor for the EKF.' },
-  { id: 'mount', short: 'Mounting plate', name: 'Mounting plate', order: 4, off: [0, -0.06, 0], side: 'l',
-    test: n => n.includes('MountingV3'),
-    note: 'Long plate under the bottom frame that the electronics bolt to.' },
-  { id: 'flow', short: 'PMW3901 flow', name: 'PMW3901 optical flow', order: 4, off: [0, -0.1, 0.06], side: 'r',
+    note: 'Lightware LW20/C, facing down at the rear, 5 cm to 100 m. Height above the floor for the EKF.' },
+  { id: 'flow', short: 'PMW3901 flow', name: 'PMW3901 optical flow', order: 1, off: [0, -0.1, 0.06], side: 'r',
     test: n => /^tn__Part[2-8]_f5$|^tn__Part1_1_h7$/.test(n) && n !== 'tn__Part2_1_h7',
     note: 'Holybro PMW3901 flow sensor under the frame, looking down. Horizontal velocity over a textured floor.' },
-  { id: 'boards', short: 'Connectors', name: 'Connectors and small parts', order: 5, off: [0, -0.115, -0.01], spread: 2, side: 'r',
-    test: n => /MUB04HA0|HHF14A0002SAN|ADMI2E|^FIT_|^DZ$|^LED\d|^DY_|DIANYUAN|^M3X6|^MANIFOLD_SOLID/.test(n),
-    note: 'USB and board connectors, a pin header row, LEDs, a power module and M3 screws, from the vendors’ CAD models.' },
-  { id: 'compute', short: 'Jetson Orin NX', name: 'Jetson Orin NX', order: 6, off: [0, -0.2, -0.01], spread: 3.5, side: 'l',
-    test: n => /ORIN_NX|P3636|^HXB_|^WAIK_/.test(n),
-    note: 'The companion computer, as CAD envelopes: module, heat sink and carrier. It hangs under the frame. Runs the ZED stack, MAVROS and the mission code.' },
 ];
 const LAST = Math.max(...GROUPS.map(g => g.order));
 const STAGGER = 0.42;                                 // share of the slider over which the groups set off in turn
@@ -60,7 +49,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 } catch (e) {
-  fail('3D view needs WebGL, which this browser does not offer. The top-view drawing above shows the same layout.');
+  fail('3D view needs WebGL, which this browser does not offer. The table below lists the main parts.');
   throw e;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -314,7 +303,7 @@ function paint() {
   document.querySelectorAll('#mv-list button').forEach(b => {
     const g = groups.find(x => x.id === b.dataset.id);
     b.classList.toggle('hover', g === hoverGroup);
-    b.setAttribute('aria-pressed', String(g === selGroup));
+    b.setAttribute('aria-pressed', String(b.dataset.id ? g === selGroup : !selGroup));
   });
   invalidate();
 }
@@ -331,7 +320,7 @@ function select(g) {
     const n = document.createElement('em'); n.textContent = `${selGroup.parts.length} CAD part${selGroup.parts.length === 1 ? '' : 's'} · Esc or click empty space to clear`;
     info.append(h, p, n);
   } else {
-    info.textContent = 'Pick a part from the list or click it in the model.';
+    info.textContent = 'Pick a part above or click it in the model. All shows the whole drone.';
   }
   paint();
 }
@@ -509,6 +498,12 @@ labelBtn.addEventListener('click', () => setLabels(!labelsOn));
 setLabels(true);
 
 const list = $('mv-list');
+{
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.textContent = 'All'; b.setAttribute('aria-pressed', 'true');
+  b.addEventListener('click', () => { if (selGroup) select(selGroup); });
+  li.appendChild(b); list.appendChild(li);
+}
 for (const g of groups) {
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.dataset.id = g.id; b.textContent = g.name; b.setAttribute('aria-pressed', 'false');
@@ -580,4 +575,4 @@ new GLTFLoader().load('model/raptor.glb', gltf => {
   setTimeout(() => buildEdges(edgeQueue), 50);
 }, ev => {
   if (ev.total) status.textContent = `Loading the 3D model… ${Math.round(100 * ev.loaded / ev.total)}%`;
-}, err => { console.error(err); fail('The 3D model did not load. The top-view drawing above shows the same layout.'); });
+}, err => { console.error(err); fail('The 3D model did not load. The table below lists the main parts.'); });
