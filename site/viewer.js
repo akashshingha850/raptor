@@ -11,34 +11,32 @@ import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
 // `spread` pulls a group's parts apart vertically, by that factor times their height difference.
 // `order` is when the group leaves during the explode: 0 first. The frame never moves; everything else comes off it.
 // `side` puts the label in the left or right column; without it the label goes on whichever side the part is on.
-// `short` is the label text on the model; `name` is the list and the info panel.
-// `anchor: 'first'` hangs the label and leader on the first part instead of the group centre (for groups split in two).
+// `short` is the label text on the model, with the model numbers; `chip` is the list button, by role only; `name` heads
+// the info panel and the hover tip. `bare` (the frame) gets no button and no label, and clicking it selects nothing.
+// `tags` gives a group more than one label on the model, each on its own parts: one button in the list, a label per sensor.
 const GROUPS = [
-  { id: 'frame', short: 'Frame', name: 'Frame', order: -1, off: [0, 0, 0], side: 'l',
+  { id: 'frame', short: 'Frame', name: 'Frame', bare: true, order: -1, off: [0, 0, 0], side: 'l',
     test: n => n.includes('bottomframe') || n === 'Component2' || n === 'left' || n === 'right' || n.includes('MountingV3')
       || /^tn__Part1_(f5|[234]_h7)$/.test(n) || n === 'tn__Part2_1_h7',
     note: 'The airframe as one piece: the bottom plate with the four duct rings (inner radius 68.6 mm), two hex-lattice side walls 40 mm tall, and the top plate over the ducts, about 353 × 295 mm, that carries the motor mounts. Underneath, a long mounting plate that the electronics bolt to, and four U-shaped legs. Everything else hangs from or sits on it. This CAD export carries the older 9.7 cm legs; the twin draws 14 cm legs over it.' },
-  { id: 'compute', short: 'Jetson Orin NX', name: 'Jetson Orin NX and connectors', order: 2, off: [0, -0.17, -0.01], side: 'l',
+  { id: 'compute', short: 'Jetson Orin NX', chip: 'Companion computer', name: 'Jetson Orin NX and connectors', order: 2, off: [0, -0.17, -0.01], side: 'l',
     test: n => /ORIN_NX|P3636|^HXB_|^WAIK_|MUB04HA0|HHF14A0002SAN|ADMI2E|^FIT_|^DZ$|^LED\d|^DY_|DIANYUAN|^M3X6|^MANIFOLD_SOLID/.test(n),
     note: 'The companion computer, as CAD envelopes: module, heat sink and carrier, with its USB and board connectors, a pin header row, LEDs, a power module and M3 screws from the vendors’ CAD models. It hangs under the frame. Runs the ZED stack, MAVROS and the mission code.' },
-  { id: 'fc', short: 'Pixracer Pro', name: 'Pixracer Pro flight controller', order: 2, off: [0, 0.1, 0], side: 'r',
+  { id: 'fc', short: 'Pixracer Pro', chip: 'Flight controller', name: 'Pixracer Pro flight controller', order: 2, off: [0, 0.1, 0], side: 'r',
     test: n => n.startsWith('PixracerPro'),
     note: 'mRo Pixracer Pro running PX4, mounted under the top plate in the middle of the frame, between the plates, from mRo’s CAD model. Its IMU, barometer and magnetometer are the flight controller’s own sensors. Placed by hand: the Onshape assembly does not have it yet.' },
-  { id: 'herelink', short: 'Herelink air unit', name: 'Herelink air unit', order: 2, off: [0, 0.14, 0], side: 'l',
+  { id: 'herelink', short: 'Herelink air unit', chip: 'Radio link', name: 'Herelink air unit', order: 2, off: [0, 0.14, 0], side: 'l',
     test: n => n.startsWith('HerelinkAirUnit'),
     note: 'Herelink 1.1 air unit, the radio link for control, telemetry and video, in front of the flight controller between the plates, from its case CAD model. Placed by hand: the Onshape assembly does not have it yet.' },
-  { id: 'zed', short: 'ZED Mini', name: 'ZED Mini', order: 0, off: [0, -0.005, -0.14],
+  { id: 'zed', short: 'ZED Mini', chip: 'Stereo camera', name: 'ZED Mini', order: 0, off: [0, -0.005, -0.14],
     test: n => n.includes('ZEDMSTEP'),
     note: 'Stereo camera on the front, 125 mm wide with a 63 mm baseline. Gives visual-inertial odometry and depth over USB 3.' },
-  { id: 'siyi', short: 'SIYI A8 Mini', name: 'SIYI A8 Mini gimbal', order: 1, off: [0, -0.09, -0.06], side: 'r',
+  { id: 'siyi', short: 'SIYI A8 Mini', chip: 'Gimbal camera', name: 'SIYI A8 Mini gimbal', order: 1, off: [0, -0.09, -0.06], side: 'r',
     test: n => n.includes('CameraMainMount'),
     note: 'SIYI A8 Mini gimbal camera on its damped mount, under the front of the frame behind the ZED Mini. Drawn from the Camera Main Mount v3 model, in its finishes: anodised aluminium, a glass lens window and steel. The Onshape assembly marks it hidden and the twin leaves it out.' },
-  { id: 'lw20', short: 'LW20/C', name: 'LW20/C rangefinder', order: 0, off: [0, -0.015, 0.13],
-    test: n => n.includes('LightwareLW20'),
-    note: 'Lightware LW20/C, facing down at the rear, 5 cm to 100 m: a silver aluminium housing with two lenses. Height above the floor for the EKF. LightWare’s own housing model.' },
-  { id: 'flow', short: 'PMW3901 flow', name: 'PMW3901 optical flow', order: 1, off: [0, -0.1, 0.06], side: 'r',
-    test: n => /^tn__Part[2-8]_f5$|^tn__Part1_1_h7$/.test(n) && n !== 'tn__Part2_1_h7',
-    note: 'Holybro PMW3901 flow sensor under the frame, looking down. Horizontal velocity over a textured floor.' },
+  { id: 'down', short: 'LW20/C · PMW3901', tags: [{ short: 'LW20/C', test: n => n.includes('LightwareLW20') }, { short: 'PMW3901' }], chip: 'Rangefinder and optical flow', name: 'LW20/C rangefinder and PMW3901 optical flow', order: 0, off: [0, -0.07, 0.12],
+    test: n => n.includes('LightwareLW20') || (/^tn__Part[2-8]_f5$|^tn__Part1_1_h7$/.test(n) && n !== 'tn__Part2_1_h7'),
+    note: 'The two downward sensors at the rear. The Lightware LW20/C, 5 cm to 100 m, in its silver aluminium housing with two lenses (LightWare’s own model), gives height above the floor for the EKF. The Holybro PMW3901 flow sensor beside it gives horizontal velocity over a textured floor.' },
 ];
 // What each part looks like on the real drone, matched by node name. The CAD colours are Onshape defaults, so they are
 // replaced: a carbon-fibre top plate, matte black prints, PCBs, metal connector shells and anodised sensor housings.
@@ -108,7 +106,7 @@ function finish(name, cad, geo) {
   return new THREE.MeshPhysicalMaterial({ ...base, color: cad.color });
 }
 const LAST = Math.max(...GROUPS.map(g => g.order));
-const STAGGER = 0.42;                                 // share of the slider over which the groups set off in turn
+const STAGGER = 0.42;                                 // share of the explode over which the groups set off in turn
 
 const $ = id => document.getElementById(id);
 const root = $('model-viewer');
@@ -130,7 +128,7 @@ renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.VSMShadowMap;         // soft contact shadow on the floor; only the floor receives
 renderer.domElement.setAttribute('role', 'img');
-renderer.domElement.setAttribute('aria-label', 'Interactive 3D model of the RAPTOR airframe. Drag to rotate. Use the explode slider to pull it apart.');
+renderer.domElement.setAttribute('aria-label', 'Interactive 3D model of the RAPTOR airframe. Drag to rotate. Use the Explode button to pull it apart.');
 stage.prepend(renderer.domElement);
 
 // ---- scene: image-based light, a key light that casts the floor shadow, a cool rim from behind -----
@@ -139,7 +137,7 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 scene.environmentIntensity = 0.85;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4250, 0.45));
 const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-sun.position.set(0.35, 1.4, 0.45);
+sun.position.set(0.35, 1.4, -0.45);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.4, far: 3 });
@@ -148,7 +146,7 @@ sun.shadow.blurSamples = 20;
 sun.shadow.bias = -0.0004;
 scene.add(sun);
 const rim = new THREE.DirectionalLight(0xcfe8ff, 0.7);
-rim.position.set(-0.7, 0.45, -1);
+rim.position.set(-0.7, 0.45, 1);
 scene.add(rim);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.3 }));
 floor.rotation.x = -Math.PI / 2;
@@ -165,7 +163,7 @@ controls.autoRotate = !reduced;
 controls.autoRotateSpeed = 0.8;
 renderer.domElement.style.touchAction = 'pan-y';   // vertical swipes still scroll the page on phones
 
-const BASE_DIR = new THREE.Vector3(0.62, 0.42, 0.66).normalize();
+const BASE_DIR = new THREE.Vector3(0.62, 0.42, -0.66).normalize();
 camera.position.copy(BASE_DIR);
 controls.target.set(0, 0, 0);
 
@@ -219,9 +217,6 @@ function applyExplode() {
 function setExplode(v) {
   explode = clamp01(v);
   if (loaded) applyExplode();
-  slider.value = String(Math.round(explode * 100));
-  slider.setAttribute('aria-valuetext', `Exploded ${Math.round(explode * 100)} percent`);
-  $('mv-pct').textContent = Math.round(explode * 100) + '%';
   toggle.textContent = explode > 0.5 ? 'Assemble' : 'Explode';
   invalidate();
 }
@@ -324,7 +319,7 @@ function updateRig(dt, now) {
   return moved > 1e-4 || Math.abs(dist - want * zoomK) > 1e-4;
 }
 
-const VIEWS = { iso: [0.62, 0.42, 0.66], top: [0, 1, 0.02], front: [0, 0.12, -1], side: [1, 0.12, 0], under: [0.25, -1, 0.35] };
+const VIEWS = { iso: [0.62, 0.42, -0.66], top: [0, 1, 0.02], front: [0, 0.12, -1], side: [1, 0.12, 0], under: [0.25, -1, -0.35] };
 function goView(name) {
   setSpin(false);
   const to = new THREE.Vector3(...VIEWS[name]).normalize();
@@ -372,13 +367,12 @@ function paint() {
       m.castShadow = !ghost;
       if (m.userData.edges) m.userData.edges.material = hot ? edgeHot : ghost ? edgeGhost : edgeMat;
     }
-    g.label?.classList.toggle('on', hot);
-    g.leader?.classList.toggle('on', hot);
+    for (const t of g.marks || []) { t.label.classList.toggle('on', hot); t.leader.classList.toggle('on', hot); }
   }
   document.querySelectorAll('#mv-list button').forEach(b => {
     const g = groups.find(x => x.id === b.dataset.id);
     b.classList.toggle('hover', g === hoverGroup);
-    b.setAttribute('aria-pressed', String(b.dataset.id ? g === selGroup : !selGroup));
+    b.setAttribute('aria-pressed', String(g === selGroup));
   });
   invalidate();
 }
@@ -395,7 +389,7 @@ function select(g) {
     const n = document.createElement('em'); n.textContent = `${selGroup.parts.length} CAD part${selGroup.parts.length === 1 ? '' : 's'} · Esc or click empty space to clear`;
     info.append(h, p, n);
   } else {
-    info.textContent = 'Pick a part above or click it in the model. All shows the whole drone.';
+    info.textContent = 'Pick a part above or click it in the model. Pick it again, press Esc or click empty space to see the whole drone.';
   }
   paint();
 }
@@ -417,17 +411,24 @@ labelLayer.appendChild(leaders);
 const proj = new THREE.Vector3();
 function buildLabels() {
   for (const g of groups) {
-    const el = document.createElement('div');
-    el.className = 'mv-label';
-    el.textContent = g.short;
-    el.addEventListener('click', () => select(g));
-    el.addEventListener('pointerenter', () => setHover(g));
-    el.addEventListener('pointerleave', () => setHover(null));
-    labelLayer.appendChild(el);
-    const path = document.createElementNS(SVGNS, 'path'), dot = document.createElementNS(SVGNS, 'circle');
-    dot.setAttribute('r', '3.5');
-    leaders.append(path, dot);
-    Object.assign(g, { label: el, leader: path, dot });
+    if (g.bare) continue;
+    // A tag without a test takes the parts the tags before it left.
+    let rest = g.parts;
+    g.marks = (g.tags || [{ short: g.short }]).map(t => {
+      const parts = t.test ? rest.filter(p => t.test(p.node.name)) : rest;
+      rest = rest.filter(p => !parts.includes(p));
+      const el = document.createElement('div');
+      el.className = 'mv-label';
+      el.textContent = t.short;
+      el.addEventListener('click', () => select(g));
+      el.addEventListener('pointerenter', () => setHover(g));
+      el.addEventListener('pointerleave', () => setHover(null));
+      labelLayer.appendChild(el);
+      const leader = document.createElementNS(SVGNS, 'path'), dot = document.createElementNS(SVGNS, 'circle');
+      dot.setAttribute('r', '3.5');
+      leaders.append(leader, dot);
+      return { g, parts, side: t.side || g.side, label: el, leader, dot };
+    });
   }
 }
 const toScreen = (v, w, h) => [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h];
@@ -446,20 +447,22 @@ function updateLabels() {
   }
   const mid = (minX + maxX) / 2, cols = { l: [], r: [] };
   for (const g of groups) {
+    if (g.bare) continue;
     const show = roomy && (selGroup ? g === selGroup : labelsOn && (g.order < 0 ? explode : g.prog) > 0.65);
-    g.label.classList.toggle('show', show);
-    g.leader.style.display = g.dot.style.display = show ? '' : 'none';
-    if (!show) continue;
-    const src = g.anchor === 'first' ? [g.parts[0]] : g.parts;
-    proj.set(0, 0, 0);
-    for (const p of src) proj.add(p.c).add(p.off);
-    const [x, y] = toScreen(proj.divideScalar(src.length).project(camera), w, h);
-    let side = g.side;
-    if (!side || selGroup) {                          // auto side, with a little hysteresis so it does not flicker
-      if (!g.autoSide || Math.abs(x - mid) > 12) g.autoSide = x < mid ? 'l' : 'r';
-      side = g.autoSide;
+    for (const t of g.marks) {
+      t.label.classList.toggle('show', show);
+      t.leader.style.display = t.dot.style.display = show ? '' : 'none';
+      if (!show || !t.parts.length) continue;
+      proj.set(0, 0, 0);
+      for (const p of t.parts) proj.add(p.c).add(p.off);
+      const [x, y] = toScreen(proj.divideScalar(t.parts.length).project(camera), w, h);
+      let side = t.side;
+      if (!side || selGroup) {                        // auto side, with a little hysteresis so it does not flicker
+        if (!t.autoSide || Math.abs(x - mid) > 12) t.autoSide = x < mid ? 'l' : 'r';
+        side = t.autoSide;
+      }
+      cols[side].push({ t, x, y, lw: t.label.offsetWidth });
     }
-    cols[side].push({ g, x, y, lw: g.label.offsetWidth });
   }
   const GAP = 26, PAD = 14;
   for (const side of ['l', 'r']) {
@@ -469,11 +472,11 @@ function updateLabels() {
     for (const c of col) {
       const edge = side === 'l' ? Math.max(c.lw + 8, minX - 18) : Math.min(w - c.lw - 8, maxX + 18);
       const knee = side === 'l' ? edge + 10 : edge - 10;
-      c.g.label.classList.toggle('l', side === 'l');
-      c.g.label.style.transform = `translate(${(side === 'l' ? edge - c.lw : edge).toFixed(1)}px, ${c.ly.toFixed(1)}px)`;
-      c.g.leader.setAttribute('d', `M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${knee.toFixed(1)} ${c.ly.toFixed(1)}H${edge.toFixed(1)}`);
-      c.g.dot.setAttribute('cx', c.x.toFixed(1));
-      c.g.dot.setAttribute('cy', c.y.toFixed(1));
+      c.t.label.classList.toggle('l', side === 'l');
+      c.t.label.style.transform = `translate(${(side === 'l' ? edge - c.lw : edge).toFixed(1)}px, ${c.ly.toFixed(1)}px)`;
+      c.t.leader.setAttribute('d', `M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${knee.toFixed(1)} ${c.ly.toFixed(1)}H${edge.toFixed(1)}`);
+      c.t.dot.setAttribute('cx', c.x.toFixed(1));
+      c.t.dot.setAttribute('cy', c.y.toFixed(1));
     }
   }
 }
@@ -487,7 +490,8 @@ function pick(ev) {
   ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(selGroup ? selGroup.meshes : meshes, false)[0];
-  return hit ? hit.object.userData.group : null;
+  const g = hit && hit.object.userData.group;
+  return g && !g.bare ? g : null;
 }
 let down = null, pending = null;
 const canvas = renderer.domElement;
@@ -553,8 +557,7 @@ function frame(now) {
 new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) invalidate(); }, { rootMargin: '100px' }).observe(stage);
 
 // ---- controls ---------------------------------------------------------------------------------
-const slider = $('mv-explode'), toggle = $('mv-toggle'), spinBtn = $('mv-spin'), labelBtn = $('mv-labels-btn');
-slider.addEventListener('input', () => { anim = null; setExplode(slider.value / 100); });
+const toggle = $('mv-toggle'), spinBtn = $('mv-spin'), labelBtn = $('mv-labels-btn');
 toggle.addEventListener('click', () => tweenExplode(explode > 0.5 ? 0 : 1));
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
 function setSpin(on) {
@@ -573,15 +576,10 @@ labelBtn.addEventListener('click', () => setLabels(!labelsOn));
 setLabels(true);
 
 const list = $('mv-list');
-{
-  const li = document.createElement('li'), b = document.createElement('button');
-  b.type = 'button'; b.textContent = 'All'; b.setAttribute('aria-pressed', 'true');
-  b.addEventListener('click', () => { if (selGroup) select(selGroup); });
-  li.appendChild(b); list.appendChild(li);
-}
 for (const g of groups) {
+  if (g.bare) continue;
   const li = document.createElement('li'), b = document.createElement('button');
-  b.type = 'button'; b.dataset.id = g.id; b.textContent = g.name; b.setAttribute('aria-pressed', 'false');
+  b.type = 'button'; b.dataset.id = g.id; b.textContent = g.chip; b.title = g.name; b.setAttribute('aria-pressed', 'false');
   b.addEventListener('click', () => select(g));
   b.addEventListener('pointerenter', () => setHover(g));
   b.addEventListener('pointerleave', () => setHover(null));

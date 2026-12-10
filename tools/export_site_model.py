@@ -136,10 +136,12 @@ def lenses(out, depth):
     front = v[:, 2].min()
     disc = v[v[:, 2] < front + 1e-4]
     mid = (disc[:, 0].min() + disc[:, 0].max()) / 2
-    centres = [disc[side * (disc[:, 0] - mid) > 0][:, :2].mean(0) for side in (-1, 1)]
-    r = max(np.linalg.norm(disc[:, :2] - cc, axis=1).max() for cc in centres) + 3e-4
-    tc = v[f].mean(1)
-    lens = (tc[:, 2] < front + depth) & np.any([np.linalg.norm(tc[:, :2] - cc, axis=1) < r for cc in centres], axis=0)
+    halves = [disc[side * (disc[:, 0] - mid) > 0][:, :2] for side in (-1, 1)]
+    centres = [h.mean(0) for h in halves]
+    r = max(np.linalg.norm(h - cc, axis=1).max() for h, cc in zip(halves, centres)) + 3e-4
+    # Every corner inside one disc, not just the centroid: the front panel's long triangles reach between the holes.
+    inside = np.any([np.linalg.norm(v[:, :2] - cc, axis=1) < r for cc in centres], axis=0) & (v[:, 2] < front + depth)
+    lens = inside[f].all(1)
     return [(name, v, f[~lens], c), (name.rsplit("_", 1)[0] + "_lens", v, f[lens], c)] + out[1:]
 
 

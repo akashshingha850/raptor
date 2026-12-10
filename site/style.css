@@ -126,11 +126,7 @@ footer { padding: 32px 0 56px; border-top: 1px solid var(--line); font-size: 14p
 .mv-bar .btn { padding: 6px 12px; font-size: 14px; cursor: pointer; font-family: inherit; }
 .mv-bar .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .mv-bar #mv-toggle { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; min-width: 92px; }
-.mv-slider { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); flex: 1 1 120px; min-width: 110px; }
-.mv-slider .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.mv-slider input { flex: 1; accent-color: var(--accent); min-width: 80px; }
-.mv-slider output { font: 13px var(--mono); width: 2.8em; text-align: right; color: var(--text); }
-.mv-views { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.mv-views { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 #mv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 #mv-list button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
 #mv-list button:hover, #mv-list button.hover { border-color: var(--accent); }
