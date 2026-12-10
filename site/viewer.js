@@ -21,19 +21,92 @@ const GROUPS = [
   { id: 'compute', short: 'Jetson Orin NX', name: 'Jetson Orin NX and connectors', order: 2, off: [0, -0.17, -0.01], side: 'l',
     test: n => /ORIN_NX|P3636|^HXB_|^WAIK_|MUB04HA0|HHF14A0002SAN|ADMI2E|^FIT_|^DZ$|^LED\d|^DY_|DIANYUAN|^M3X6|^MANIFOLD_SOLID/.test(n),
     note: 'The companion computer, as CAD envelopes: module, heat sink and carrier, with its USB and board connectors, a pin header row, LEDs, a power module and M3 screws from the vendors’ CAD models. It hangs under the frame. Runs the ZED stack, MAVROS and the mission code.' },
+  { id: 'fc', short: 'Pixracer Pro', name: 'Pixracer Pro flight controller', order: 2, off: [0, 0.1, 0], side: 'r',
+    test: n => n.startsWith('PixracerPro'),
+    note: 'mRo Pixracer Pro running PX4, mounted under the top plate in the middle of the frame, between the plates, from mRo’s CAD model. Its IMU, barometer and magnetometer are the flight controller’s own sensors. Placed by hand: the Onshape assembly does not have it yet.' },
+  { id: 'herelink', short: 'Herelink air unit', name: 'Herelink air unit', order: 2, off: [0, 0.14, 0], side: 'l',
+    test: n => n.startsWith('HerelinkAirUnit'),
+    note: 'Herelink 1.1 air unit, the radio link for control, telemetry and video, in front of the flight controller between the plates, from its case CAD model. Placed by hand: the Onshape assembly does not have it yet.' },
   { id: 'zed', short: 'ZED Mini', name: 'ZED Mini', order: 0, off: [0, -0.005, -0.14],
     test: n => n.includes('ZEDMSTEP'),
     note: 'Stereo camera on the front, 125 mm wide with a 63 mm baseline. Gives visual-inertial odometry and depth over USB 3.' },
   { id: 'siyi', short: 'SIYI A8 Mini', name: 'SIYI A8 Mini gimbal', order: 1, off: [0, -0.09, -0.06], side: 'r',
     test: n => n.includes('CameraMainMount'),
-    note: 'SIYI A8 Mini gimbal camera on its damped mount, under the front of the frame behind the ZED Mini. The Onshape assembly marks it hidden and the twin leaves it out; it is drawn here from the same CAD.' },
+    note: 'SIYI A8 Mini gimbal camera on its damped mount, under the front of the frame behind the ZED Mini. Drawn from the Camera Main Mount v3 model, in its finishes: anodised aluminium, a glass lens window and steel. The Onshape assembly marks it hidden and the twin leaves it out.' },
   { id: 'lw20', short: 'LW20/C', name: 'LW20/C rangefinder', order: 0, off: [0, -0.015, 0.13],
     test: n => n.includes('LightwareLW20'),
-    note: 'Lightware LW20/C, facing down at the rear, 5 cm to 100 m. Height above the floor for the EKF.' },
+    note: 'Lightware LW20/C, facing down at the rear, 5 cm to 100 m: a silver aluminium housing with two lenses. Height above the floor for the EKF. LightWare’s own housing model.' },
   { id: 'flow', short: 'PMW3901 flow', name: 'PMW3901 optical flow', order: 1, off: [0, -0.1, 0.06], side: 'r',
     test: n => /^tn__Part[2-8]_f5$|^tn__Part1_1_h7$/.test(n) && n !== 'tn__Part2_1_h7',
     note: 'Holybro PMW3901 flow sensor under the frame, looking down. Horizontal velocity over a textured floor.' },
 ];
+// What each part looks like on the real drone, matched by node name. The CAD colours are Onshape defaults, so they are
+// replaced: a carbon-fibre top plate, matte black prints, PCBs, metal connector shells and anodised sensor housings.
+// Parts that match nothing keep their CAD colour.
+const PRINT = { color: 0x232427, roughness: 0.78 };                  // matte black PLA/PETG
+const PLASTIC = { color: 0x161618, roughness: 0.5 };                // moulded connector bodies, sensor housings
+// Component models. The LW20/C (LightWare's), the SIYI mount, the Pixracer Pro and the Herelink air unit come from
+// detailed STEP models (tools/export_site_model.py --vendor) in their own colours; 'maker' keeps them. Component shells
+// are silver so they stand apart from the black frame; lenses stay glass.
+const SILVER = { color: 0xc7c9cc, roughness: 0.35, metalness: 0.6 };   // part diffuse, so it reads silver from any side
+const LENS = { color: 0x08080a, roughness: 0.04, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 };
+const FINISHES = [
+  [n => n === 'Component2', 'carbon'],
+  [n => n.includes('bottomframe') || n === 'left' || n === 'right' || n.includes('MountingV3')
+    || /^tn__Part1_(f5|[1234]_h7)$/.test(n) || n === 'tn__Part2_1_h7', PRINT],
+  [n => /^WAIK_/.test(n), { color: 0x1d5236, roughness: 0.42, clearcoat: 0.4 }],   // carrier board, green solder mask
+  [n => /P3636/.test(n), { color: 0x14211a, roughness: 0.45, clearcoat: 0.3 }],    // Orin NX module
+  [n => /^ORIN_NX/.test(n), SILVER],                                              // heat sink and fan
+  [n => /MUB04HA0|ADMI2E/.test(n), { color: 0xc8cbd0, roughness: 0.28, metalness: 1 }], // USB and HDMI shells
+  [n => /^M3X6/.test(n), { color: 0xa4a7ab, roughness: 0.32, metalness: 1 }],     // steel screws
+  [n => /^LED\d/.test(n), { color: 0xd9fbe6, roughness: 0.15, transmission: 0.4 }],
+  [n => /^HXB_|HHF14A0002SAN|^FIT_|^MANIFOLD_SOLID|^DY_|DIANYUAN|^DZ$/.test(n), PLASTIC],
+  [n => /ZEDMSTEP.*_lens$/.test(n), LENS],
+  [n => n.includes('ZEDMSTEP'), SILVER],
+  [n => /LightwareLW20|CameraMainMount|^PixracerPro|^HerelinkAirUnit/.test(n), 'maker'],
+  [n => /^tn__Part[23]_f5$/.test(n), { color: 0x141516, roughness: 0.45, clearcoat: 0.3 }],           // flow board, sensor
+  [n => /^tn__Part[45]_f5$/.test(n), { color: 0xb08d57, roughness: 0.35, metalness: 1 }],              // brass standoffs
+];
+
+// Twill weave for the carbon plate, drawn once on a canvas. Tows alternate direction in a 2/2 twill.
+function carbonTexture() {
+  const c = document.createElement('canvas'), N = 8, S = 16;
+  c.width = c.height = N * S;
+  const x = c.getContext('2d');
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const warp = (i + j) % 4 < 2, gr = warp ? x.createLinearGradient(0, j * S, 0, j * S + S) : x.createLinearGradient(i * S, 0, i * S + S, 0);
+    gr.addColorStop(0, '#0b0b0d'); gr.addColorStop(0.5, '#2c2d31'); gr.addColorStop(1, '#0b0b0d');
+    x.fillStyle = gr; x.fillRect(i * S, j * S, S, S);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+let carbonMap = null;
+function finish(name, cad, geo) {
+  const f = (FINISHES.find(([t]) => t(name)) || [])[1];
+  const base = { side: THREE.DoubleSide, roughness: 0.6, metalness: 0.05 };
+  if (f === 'maker') {             // the maker's colour; on the sensors, glass for blue lenses and steel for grey screws
+    const c = cad.color, hsl = c.getHSL({}), sensor = /LightwareLW20|CameraMainMount|HerelinkAirUnit/.test(name);
+    if (sensor && c.b > c.r + 0.2) return new THREE.MeshPhysicalMaterial({ ...base, color: c, roughness: 0.05, metalness: 0.3, clearcoat: 1 });
+    if (sensor && hsl.s < 0.1 && hsl.l > 0.2) return new THREE.MeshPhysicalMaterial({ ...base, ...SILVER, color: c });
+    return new THREE.MeshPhysicalMaterial({ ...base, color: c, roughness: 0.45, metalness: 0.3 });
+  }
+  if (f === 'carbon') {
+    carbonMap ||= carbonTexture();
+    const p = geo.attributes.position, nrm = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) {                 // one weave repeat per 12 mm, seen from above; cut edges stay plain
+      if (Math.abs(nrm.getY(i)) < 0.5) continue;
+      uv[2 * i] = p.getX(i) / 0.012; uv[2 * i + 1] = p.getZ(i) / 0.012;
+    }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    return new THREE.MeshPhysicalMaterial({ ...base, map: carbonMap, roughness: 0.55, clearcoat: 0.8, clearcoatRoughness: 0.18 });
+  }
+  if (f) return new THREE.MeshPhysicalMaterial({ ...base, ...f });
+  return new THREE.MeshPhysicalMaterial({ ...base, color: cad.color });
+}
 const LAST = Math.max(...GROUPS.map(g => g.order));
 const STAGGER = 0.42;                                 // share of the slider over which the groups set off in turn
 
@@ -63,7 +136,7 @@ stage.prepend(renderer.domElement);
 // ---- scene: image-based light, a key light that casts the floor shadow, a cool rim from behind -----
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.6;
+scene.environmentIntensity = 0.85;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4250, 0.45));
 const sun = new THREE.DirectionalLight(0xffffff, 1.5);
 sun.position.set(0.35, 1.4, 0.45);
@@ -280,6 +353,8 @@ function paint() {
   accent.set(css('--accent') || '#0f766e');
   const dark = new THREE.Color(css('--bg') || '#fff').getHSL({}).l < 0.5;
   edgeGhost.color.set(css('--muted') || '#888');
+  edgeMat.color.set(dark ? 0xffffff : 0x000000);          // the parts are mostly black: light edges on a dark page
+  edgeMat.opacity = dark ? 0.14 : 0.32;
   edgeHot.color.copy(accent);
   traceMat.color.copy(accent);
   traceMat.opacity = selGroup ? 0.25 : 0.6;
@@ -545,10 +620,7 @@ new GLTFLoader().load('model/raptor.glb', gltf => {
       if (!o.isMesh) return;
       edgeQueue.push({ mesh: o, geo: o.geometry });
       o.geometry = toCreasedNormals(o.geometry, Math.PI / 6);   // crisp CAD edges, smooth curves
-      o.material = o.material.clone();
-      o.material.side = THREE.DoubleSide;
-      o.material.roughness = 0.6;
-      o.material.metalness = 0.05;
+      o.material = finish(node.name, o.material, o.geometry);
       o.castShadow = true;
       o.userData.group = g;
       g.meshes.push(o); meshes.push(o);
