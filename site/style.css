@@ -42,7 +42,9 @@ p { margin: 0; }
 /* header */
 .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; min-height: 56px; padding-block: 8px; }
-.brand { margin-right: auto; font: 700 15px var(--mono); letter-spacing: 0.14em; color: var(--text); text-decoration: none; }
+.brand { margin-right: auto; display: flex; align-items: center; gap: 10px; font: 700 15px var(--mono); letter-spacing: 0.14em; color: var(--text); text-decoration: none; }
+.brand .logo { display: block; height: 35px; width: auto; fill: currentColor; }
+.brand span { font-size: 12px; font-weight: 600; color: var(--muted); }
 .top nav { order: 2; display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .top nav a:hover { color: var(--accent); }
