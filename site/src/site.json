@@ -3,17 +3,57 @@
     "name": "RAPTOR Whoop",
     "author": "Akash Shingha",
     "year": "2026",
-    "title": "RAPTOR Whoop",
-    "description": "RAPTOR Whoop is the current build of RAPTOR, Real-time Autonomous Patrol for Tactical Operation & Reconnaissance: an autonomous drone that explores GPS-denied spaces and detects what matters. It is a 5-inch cinewhoop with an Isaac Sim digital twin."
+    "url": "https://akash-bappy.github.io/raptor/",
+    "tagline": "An autonomous 5-inch drone that flies without GPS, with an Isaac Sim twin that runs the same code."
   },
-  "sections": [
-    { "file": "hero" },
-    { "file": "mission",    "nav": "Mission" },
-    { "file": "airframe",   "nav": "Airframe" },
-    { "file": "gps-denied", "nav": "No GPS" },
-    { "file": "twin",       "nav": "Twin" },
-    { "file": "projects",   "nav": "Projects" },
-    { "file": "status",     "nav": "Status" },
-    { "file": "docs",       "nav": "Docs" }
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "{{name}}",
+      "description": "RAPTOR Whoop is the current build of RAPTOR, Real-time Autonomous Patrol for Tactical Operation & Reconnaissance: an autonomous drone that explores GPS-denied spaces and detects what matters. It is a 5-inch cinewhoop with an Isaac Sim digital twin.",
+      "sections": ["hero", "home-3d", "home-flight", "home-numbers", "home-explore", "home-roadmap", "home-projects", "home-follow"]
+    },
+    {
+      "file": "mission.html",
+      "nav": "Mission",
+      "title": "Mission",
+      "description": "What RAPTOR is for: explore a GPS-denied space, detect what matters and respond. What generation 1 flew at UltraHack 2026, and what this build adds.",
+      "sections": ["mission"]
+    },
+    {
+      "file": "airframe.html",
+      "nav": "Airframe",
+      "title": "Airframe",
+      "description": "The 5-inch ducted cinewhoop in 3D, from its Onshape CAD: turn it, take it apart, and see what each part is. Plus the specs that are known and the ones still to measure.",
+      "sections": ["airframe"]
+    },
+    {
+      "file": "navigation.html",
+      "nav": "No GPS",
+      "title": "Flying without GPS",
+      "description": "How the drone knows where it is with no GPS: PX4 EKF2 fuses a barometer, a rangefinder, ZED Mini odometry, optical flow and a magnetometer. In the twin it stayed within 1.76 m over a 359 m flight.",
+      "sections": ["gps-denied"]
+    },
+    {
+      "file": "twin.html",
+      "nav": "Twin",
+      "title": "One drone, two bodies",
+      "description": "The Isaac Sim twin and the real drone run the same ROS 2 containers and topics, so mission code does not know which body is underneath. What is shared, and where the sim differs.",
+      "sections": ["twin"]
+    },
+    {
+      "file": "projects.html",
+      "nav": "Projects",
+      "title": "What runs on it",
+      "description": "The projects that fly on the drone or its twin: UltraHack 2026, the MRGCS ground station, Kinetix active 3D capture, the Rusko world and the bisg_isaac twin.",
+      "sections": ["projects"]
+    },
+    {
+      "file": "status.html",
+      "nav": "Status",
+      "title": "Where it stands",
+      "description": "What works in the twin, what is not measured on the real drone yet, what comes next, and the docs.",
+      "sections": ["status", "docs"]
+    }
   ]
 }

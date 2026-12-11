@@ -1,32 +1,9 @@
 <section id="airframe">
   <div class="wrap">
-    <h2>Airframe</h2>
+    <h1>Airframe</h1>
     <p class="sub">A quad-X cinewhoop with 5-inch props inside ducts, about 0.3 m across and about 0.8 kg all-up. Below is its CAD, the same Onshape assembly the twin is built from. Drag to turn it, press Explode to take it apart, and click a part to see what it is.</p>
     <div id="model">
-      <div id="model-viewer" class="mv">
-        <aside class="mv-side mv-ui" hidden aria-label="Parts">
-          <ul id="mv-list"></ul>
-        </aside>
-        <div class="mv-stage" id="mv-stage">
-          <p class="mv-status" id="mv-status" role="status">Loading the 3D model…</p>
-          <noscript><p class="mv-status">The 3D model needs JavaScript. The table below lists the main parts.</p></noscript>
-          <div class="mv-labels" id="mv-labels" aria-hidden="true"></div>
-          <div class="mv-tip" id="mv-tip" hidden></div>
-        </div>
-        <div class="mv-bar mv-ui" hidden>
-          <button type="button" class="btn" id="mv-toggle">Explode</button>
-          <span class="mv-views" role="group" aria-label="Camera view">
-            <button type="button" class="btn" data-view="iso">3D</button>
-            <button type="button" class="btn" data-view="top">Top</button>
-            <button type="button" class="btn" data-view="front">Front</button>
-            <button type="button" class="btn" data-view="side">Side</button>
-            <button type="button" class="btn" data-view="under">Under</button>
-          </span>
-          <button type="button" class="btn" id="mv-labels-btn" aria-pressed="true">Labels</button>
-          <button type="button" class="btn" id="mv-spin" aria-pressed="false">Spin</button>
-        </div>
-        <p class="mv-info mv-ui" id="mv-info" aria-live="polite" hidden></p>
-      </div>
+{{viewer}}
       <p class="note">From the Onshape assembly “RAPTOR Whoop / Setup”, exported to STEP in <a href="https://github.com/akash-bappy/bisg_isaac">bisg_isaac</a>. The ZED Mini, the SIYI A8 Mini on its mount and the LW20/C are swapped for detailed component models, and the Pixracer Pro (under the top plate) and Herelink air unit (on the bottom frame), which the assembly does not have yet, are placed by hand. Parts hidden in Onshape are left out, except the SIYI A8 Mini gimbal and its mount. Colours are the real finishes: a carbon-fibre top plate, black printed frame parts, and each component model's own colours where it has them. <strong>Not modelled yet:</strong> motors, propellers, battery and wiring, so the real drone is heavier than this model suggests. The legs are the older 9.7 cm ones; the twin draws 14 cm legs over them.</p>
     </div>
 
@@ -44,16 +21,4 @@
       </table>
     </div>
   </div>
-  <!-- The 3D viewer belongs to this section: it loads with it and goes away with it. -->
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-  <script>
-  // Load the 3D viewer (three.js plus a 2.8 MB model) only when the section is about to scroll into view.
-  (function () {
-    var s = document.getElementById('mv-stage');
-    if (!s) return;
-    function go() { var m = document.createElement('script'); m.type = 'module'; m.src = 'viewer.js'; document.body.appendChild(m); }
-    if (!('IntersectionObserver' in window)) return go();
-    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '400px' }).observe(s);
-  })();
-  </script>
 </section>

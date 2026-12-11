@@ -1,0 +1,40 @@
+<!-- The interactive 3D model. A section includes it with the "viewer" placeholder, at most once per page.
+     Put data-demo on the enclosing section to have it take itself apart once when it comes into view. -->
+<div id="model-viewer" class="mv">
+  <aside class="mv-side mv-ui" hidden aria-label="Parts">
+    <ul id="mv-list"></ul>
+  </aside>
+  <div class="mv-stage" id="mv-stage">
+    <!-- Shown while the model loads, and instead of it without WebGL or JavaScript. -->
+    <img class="mv-poster" src="media/raptor.webp" width="1100" height="832" alt="Render of the airframe from its CAD">
+    <p class="mv-status" id="mv-status" role="status">Loading the 3D model…</p>
+    <noscript><p class="mv-status">The interactive model needs JavaScript.</p></noscript>
+    <div class="mv-labels" id="mv-labels" aria-hidden="true"></div>
+    <div class="mv-tip" id="mv-tip" hidden></div>
+  </div>
+  <div class="mv-bar mv-ui" hidden>
+    <button type="button" class="btn" id="mv-toggle">Explode</button>
+    <span class="mv-views" role="group" aria-label="Camera view">
+      <button type="button" class="btn" data-view="iso">3D</button>
+      <button type="button" class="btn" data-view="top">Top</button>
+      <button type="button" class="btn" data-view="front">Front</button>
+      <button type="button" class="btn" data-view="side">Side</button>
+      <button type="button" class="btn" data-view="under">Under</button>
+    </span>
+    <button type="button" class="btn" id="mv-labels-btn" aria-pressed="true">Labels</button>
+    <button type="button" class="btn" id="mv-spin" aria-pressed="false">Spin</button>
+  </div>
+  <p class="mv-info mv-ui" id="mv-info" aria-live="polite" hidden></p>
+</div>
+<!-- three.js and the 2.8 MB model load only when the viewer is about to scroll into view. -->
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script>
+// Load the 3D viewer (three.js plus a 2.8 MB model) only when the section is about to scroll into view.
+(function () {
+  var s = document.getElementById('mv-stage');
+  if (!s) return;
+  function go() { var m = document.createElement('script'); m.type = 'module'; m.src = 'viewer.js'; document.body.appendChild(m); }
+  if (!('IntersectionObserver' in window)) return go();
+  new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '400px' }).observe(s);
+})();
+</script>

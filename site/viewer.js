@@ -120,7 +120,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 } catch (e) {
-  fail('3D view needs WebGL, which this browser does not offer. The table below lists the main parts.');
+  fail('The 3D view needs WebGL, which this browser does not offer.');
   throw e;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -559,6 +559,21 @@ new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) in
 // ---- controls ---------------------------------------------------------------------------------
 const toggle = $('mv-toggle'), spinBtn = $('mv-spin'), labelBtn = $('mv-labels-btn');
 toggle.addEventListener('click', () => tweenExplode(explode > 0.5 ? 0 : 1));
+
+// Showcase (a [data-demo] section, on the home page): take the model apart once, shortly after most
+// of it comes into view, so the components show without a click. Not for visitors who ask for
+// reduced motion, and not once the visitor has used the viewer.
+let touched = false;
+root.addEventListener('pointerdown', () => { touched = true; }, { once: true });
+root.addEventListener('keydown', () => { touched = true; }, { once: true });
+function demo() {
+  if (!root.closest('[data-demo]') || reduced || touched || new URLSearchParams(location.search).has('explode')) return;
+  new IntersectionObserver((es, o) => {
+    if (!es[0].isIntersecting) return;
+    o.disconnect();
+    setTimeout(() => { if (!touched && explode < 0.5) tweenExplode(1); }, 900);
+  }, { threshold: 0.6 }).observe(stage);
+}
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
 function setSpin(on) {
   controls.autoRotate = on;
@@ -632,6 +647,7 @@ new GLTFLoader().load('model/raptor.glb', gltf => {
   buildTraces();
   buildLabels();
   status.hidden = true;
+  root.classList.add('mv-ready');                          // fades the poster out
   document.querySelectorAll('.mv-ui').forEach(e => { e.hidden = false; });
   const q = new URLSearchParams(location.search);
   if (q.get('spin') === '0') setSpin(false);              // for screenshots and tests
@@ -643,6 +659,7 @@ new GLTFLoader().load('model/raptor.glb', gltf => {
   snapCam = true;
   resize();
   setTimeout(() => buildEdges(edgeQueue), 50);
+  demo();
 }, ev => {
   if (ev.total) status.textContent = `Loading the 3D model… ${Math.round(100 * ev.loaded / ev.total)}%`;
-}, err => { console.error(err); fail('The 3D model did not load. The table below lists the main parts.'); });
+}, err => { console.error(err); fail('The 3D model did not load.'); });

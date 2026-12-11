@@ -51,20 +51,23 @@ The contract both sides obey is `bisg_isaac/docs/interface-contract.md`. [docs/t
 | [docs/twin.md](docs/twin.md) | How the real drone maps onto the sim: shared parts, differences, known gaps |
 | [docs/bring-up.md](docs/bring-up.md) | Bench checklist (props off), first-flight gates, safety notes, open items |
 
-The [website](https://akash-bappy.github.io/raptor/#model) has an interactive 3D model of the airframe CAD with an exploded view. `tools/export_site_model.py` rebuilds `site/model/raptor.glb` from the CAD in `bisg_isaac`.
+The [website](https://akash-bappy.github.io/raptor/airframe.html#model) has an interactive 3D model of the airframe CAD with an exploded view. `tools/export_site_model.py` rebuilds `site/model/raptor.glb` from the CAD in `bisg_isaac`.
 
 ### Editing the website
 
-`site/index.html` is generated, so don't edit it. The page is built from `site/src/`:
+The site has a showcase home page and one page per topic (Mission, Airframe, No GPS, Twin, Projects, Status). The `.html` pages in `site/` are generated, so don't edit them. They are built from `site/src/`:
 
 | File | What it holds |
 |---|---|
-| `site/src/site.json` | The drone's name, page title, description, author and copyright year (`vars`), and the order of the sections. A `nav` label puts a section in the header menu. `"hide": true` leaves a section out without deleting it |
-| `site/src/sections/*.html` | One file per section (hero, mission, airframe, …). To add a section, add a file and list it in `site.json` |
+| `site/src/site.json` | Settings (`vars`: name, tagline, URL, author, year) and the `pages`. Each page has its file, title, description and list of sections. A `nav` label puts a page in the header menu, in the order listed. `"hide": true` leaves a page or a section out without deleting it |
+| `site/src/sections/*.html` | One file per section. The `home-*` ones and `hero` make up the home page. To add a section, add a file and list it in a page's `sections`; to add a page, add an entry to `pages` |
+| `site/src/partials/*.html` | Blocks a section includes by name. `partials/viewer.html` is the 3D viewer, included with `{{viewer}}` on the home page and the Airframe page |
 | `site/src/layout.html` | The page shell: head and header |
 | `site/src/footer.html` | The footer. Author and year come from `vars` |
+| `site/media/` | Pictures and the generation 1 flight clip. Keep videos short and small (the clip is 14 s, 2 MB); `.gitignore` lets MP4s in only here |
+| `site/site.js` | The light/dark switch, videos that play only while on screen, and forwarding of old one-page links (`/#model`) to the new pages |
 
-`{{name}}` and the other `vars` can be used in any section. After an edit, run `python3 tools/build_site.py` (standard library only) and preview with `python3 -m http.server -d site`. The Pages workflow runs the same build before deploying, so the live site always matches `site/src/`.
+`{{name}}` and the other `vars` can be used in any section. After an edit, run `python3 tools/build_site.py` (standard library only). It writes every page and removes pages no longer listed. Preview with `python3 -m http.server -d site`. The Pages workflow runs the same build before deploying, so the live site always matches `site/src/`. After changing the 3D model, the favicon, or the name or tagline, run `python3 tools/render_images.py` (needs Chrome and Pillow) to redraw the hero render, the link preview image (`site/media/og.jpg`), the home-screen icon and the Twin card picture.
 
 ## Related repos
 

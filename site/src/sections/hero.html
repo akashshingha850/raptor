@@ -1,10 +1,18 @@
 <div class="wrap hero">
-  <h1>{{name}}</h1>
-  <p class="expand">Real-time Autonomous Patrol for Tactical Operation &amp; Reconnaissance</p>
-  <p class="lede">An autonomous drone that explores a GPS-denied space, detects what matters and responds, with all perception on board. The current build is a 5-inch cinewhoop with an Isaac Sim twin that runs the same code.</p>
-  <div class="actions">
-    <a class="btn primary" href="https://github.com/akash-bappy/raptor">Hardware repo</a>
-    <a class="btn" href="https://github.com/akash-bappy/bisg_isaac">Digital twin</a>
+  <div class="hero-grid">
+    <div>
+      <p class="kicker">Flying in the twin · real drone next</p>
+      <h1>{{name}}</h1>
+      <p class="expand">Real-time Autonomous Patrol for Tactical Operation &amp; Reconnaissance</p>
+      <p class="lede">An autonomous drone that explores a GPS-denied space, detects what matters and responds, with all perception on board. The current build is a 5-inch cinewhoop with an Isaac Sim twin that runs the same code.</p>
+      <div class="actions">
+        <a class="btn primary" href="#take-apart">See it in 3D</a>
+        <a class="btn" href="https://github.com/akash-bappy/raptor">Hardware repo</a>
+        <a class="btn" href="https://github.com/akash-bappy/bisg_isaac">Digital twin</a>
+      </div>
+    </div>
+    <!-- Rendered from the 3D model by tools/render_images.py -->
+    <img class="hero-img" src="media/raptor.webp" width="1100" height="832" fetchpriority="high" alt="Render of {{name}} from its CAD: four ducts under a carbon top plate, on tall legs, with the ZED Mini camera at the front.">
   </div>
   <div class="facts">
     <div class="fact"><b>Flight controller</b><span>Pixracer, PX4 v1.17.0</span></div>

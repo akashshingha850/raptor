@@ -7,31 +7,56 @@
 <title>RAPTOR Whoop</title>
 <meta name="description" content="RAPTOR Whoop is the current build of RAPTOR, Real-time Autonomous Patrol for Tactical Operation & Reconnaissance: an autonomous drone that explores GPS-denied spaces and detects what matters. It is a 5-inch cinewhoop with an Isaac Sim digital twin.">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://akash-bappy.github.io/raptor/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RAPTOR Whoop">
+<meta property="og:description" content="RAPTOR Whoop is the current build of RAPTOR, Real-time Autonomous Patrol for Tactical Operation & Reconnaissance: an autonomous drone that explores GPS-denied spaces and detects what matters. It is a 5-inch cinewhoop with an Isaac Sim digital twin.">
+<meta property="og:url" content="https://akash-bappy.github.io/raptor/">
+<meta property="og:image" content="https://akash-bappy.github.io/raptor/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RAPTOR Whoop: a render of the drone beside its name and tagline">
+<meta name="twitter:card" content="summary_large_image">
+<script>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<script src="site.js" defer></script>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top">RAPTOR Whoop</a>
-    <nav aria-label="Sections">
-      <a href="#mission">Mission</a>
-      <a href="#airframe">Airframe</a>
-      <a href="#gps-denied">No GPS</a>
-      <a href="#twin">Twin</a>
-      <a href="#projects">Projects</a>
-      <a href="#status">Status</a>
-      <a href="#docs">Docs</a>
+    <a class="brand" href="index.html">RAPTOR Whoop</a>
+    <button type="button" class="theme-btn" id="theme-btn" hidden>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <nav aria-label="Pages">
+      <a href="mission.html">Mission</a>
+      <a href="airframe.html">Airframe</a>
+      <a href="navigation.html">No GPS</a>
+      <a href="twin.html">Twin</a>
+      <a href="projects.html">Projects</a>
+      <a href="status.html">Status</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
 <div class="wrap hero">
-  <h1>RAPTOR Whoop</h1>
-  <p class="expand">Real-time Autonomous Patrol for Tactical Operation &amp; Reconnaissance</p>
-  <p class="lede">An autonomous drone that explores a GPS-denied space, detects what matters and responds, with all perception on board. The current build is a 5-inch cinewhoop with an Isaac Sim twin that runs the same code.</p>
-  <div class="actions">
-    <a class="btn primary" href="https://github.com/akash-bappy/raptor">Hardware repo</a>
-    <a class="btn" href="https://github.com/akash-bappy/bisg_isaac">Digital twin</a>
+  <div class="hero-grid">
+    <div>
+      <p class="kicker">Flying in the twin · real drone next</p>
+      <h1>RAPTOR Whoop</h1>
+      <p class="expand">Real-time Autonomous Patrol for Tactical Operation &amp; Reconnaissance</p>
+      <p class="lede">An autonomous drone that explores a GPS-denied space, detects what matters and responds, with all perception on board. The current build is a 5-inch cinewhoop with an Isaac Sim twin that runs the same code.</p>
+      <div class="actions">
+        <a class="btn primary" href="#take-apart">See it in 3D</a>
+        <a class="btn" href="https://github.com/akash-bappy/raptor">Hardware repo</a>
+        <a class="btn" href="https://github.com/akash-bappy/bisg_isaac">Digital twin</a>
+      </div>
+    </div>
+    <!-- Rendered from the 3D model by tools/render_images.py -->
+    <img class="hero-img" src="media/raptor.webp" width="1100" height="832" fetchpriority="high" alt="Render of RAPTOR Whoop from its CAD: four ducts under a carbon top plate, on tall legs, with the ZED Mini camera at the front.">
   </div>
   <div class="facts">
     <div class="fact"><b>Flight controller</b><span>Pixracer, PX4 v1.17.0</span></div>
@@ -41,213 +66,128 @@
   </div>
 </div>
 
-<section id="mission">
+<section id="take-apart" data-demo>
   <div class="wrap">
-    <h2>Mission</h2>
-    <p class="sub">Go into a space with no GPS, explore it without a pre-made map, find the target, move to it and keep recording. Explore, detect, respond, fully autonomous.</p>
-    <div class="cols">
-      <div>
-        <h3>Generation 1: UltraHack 2026</h3>
-        <p class="note">Team 9 flew RAPTOR at Nokia Arena, Tampere. From a random start in a roughly 60 × 30 m indoor arena without GPS, the drone searched for smoke, a human and fire, flew to the source, inspected it and returned to launch. It ran end to end in simulation and nearly the full mission in live flight. YOLO found the targets, including a real human.</p>
-        <p class="note">It also showed what to fix. Return to launch drifted on optical-flow odometry, the LiDAR missed the arena's safety net, and the model did not recognise artificial fire. <a href="https://github.com/akash-bappy/ultrahack2026">Code and results</a>.</p>
-      </div>
-      <div>
-        <h3>Generation 2: this repo</h3>
-        <p class="note">The next build adds what generation 1's team listed as future work: visual-inertial odometry for indoor return-to-home, and a depth camera for obstacles LiDAR misses. It also adds a digital twin, so missions can be developed in simulation and flown unchanged.</p>
-        <p class="note">The mission code, written for ArduPilot, and the detection model are not ported to this stack yet.</p>
-      </div>
-    </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th></th><th>Generation 1 (UltraHack 2026)</th><th>Generation 2 (this repo)</th></tr></thead>
-        <tbody>
-          <tr><th>Flight controller</th><td>Pixracer Pro, ArduCopter</td><td>Pixracer, PX4 v1.17.0</td></tr>
-          <tr><th>Companion</th><td>Jetson Orin Nano</td><td>Jetson Orin NX</td></tr>
-          <tr><th>Positioning</th><td>EKF on optical flow and rangefinder</td><td>EKF2 on ZED Mini odometry, flow, rangefinder, barometer, magnetometer</td></tr>
-          <tr><th>Obstacle sensing</th><td>RPLidar C1, 360°, 12 m</td><td>ZED Mini stereo depth</td></tr>
-          <tr><th>Camera</th><td>SIYI A8 Mini gimbal</td><td>ZED Mini, fixed</td></tr>
-          <tr><th>Simulation</th><td>Gazebo</td><td>Isaac Sim twin</td></tr>
-        </tbody>
-      </table>
+    <h2>Take it apart</h2>
+    <p class="sub">The CAD the twin is built from. Press Explode to pull it apart, pick a component to see what it is, and drag to turn it.</p>
+<!-- The interactive 3D model. A section includes it with the "viewer" placeholder, at most once per page.
+     Put data-demo on the enclosing section to have it take itself apart once when it comes into view. -->
+<div id="model-viewer" class="mv">
+  <aside class="mv-side mv-ui" hidden aria-label="Parts">
+    <ul id="mv-list"></ul>
+  </aside>
+  <div class="mv-stage" id="mv-stage">
+    <!-- Shown while the model loads, and instead of it without WebGL or JavaScript. -->
+    <img class="mv-poster" src="media/raptor.webp" width="1100" height="832" alt="Render of the airframe from its CAD">
+    <p class="mv-status" id="mv-status" role="status">Loading the 3D model…</p>
+    <noscript><p class="mv-status">The interactive model needs JavaScript.</p></noscript>
+    <div class="mv-labels" id="mv-labels" aria-hidden="true"></div>
+    <div class="mv-tip" id="mv-tip" hidden></div>
+  </div>
+  <div class="mv-bar mv-ui" hidden>
+    <button type="button" class="btn" id="mv-toggle">Explode</button>
+    <span class="mv-views" role="group" aria-label="Camera view">
+      <button type="button" class="btn" data-view="iso">3D</button>
+      <button type="button" class="btn" data-view="top">Top</button>
+      <button type="button" class="btn" data-view="front">Front</button>
+      <button type="button" class="btn" data-view="side">Side</button>
+      <button type="button" class="btn" data-view="under">Under</button>
+    </span>
+    <button type="button" class="btn" id="mv-labels-btn" aria-pressed="true">Labels</button>
+    <button type="button" class="btn" id="mv-spin" aria-pressed="false">Spin</button>
+  </div>
+  <p class="mv-info mv-ui" id="mv-info" aria-live="polite" hidden></p>
+</div>
+<!-- three.js and the 2.8 MB model load only when the viewer is about to scroll into view. -->
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script>
+// Load the 3D viewer (three.js plus a 2.8 MB model) only when the section is about to scroll into view.
+(function () {
+  var s = document.getElementById('mv-stage');
+  if (!s) return;
+  function go() { var m = document.createElement('script'); m.type = 'module'; m.src = 'viewer.js'; document.body.appendChild(m); }
+  if (!('IntersectionObserver' in window)) return go();
+  new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '400px' }).observe(s);
+})();
+</script>
+    <p class="note">Motors, propellers, battery and wiring are not modelled yet. <a href="airframe.html">Specs, and where this model comes from</a>.</p>
+  </div>
+</section>
+
+<section id="flight">
+  <div class="wrap">
+    <h2>In flight</h2>
+    <p class="sub">Generation 1 at UltraHack 2026: a GPS-denied search of Nokia Arena for smoke, a human and fire, seen through the drone's own camera.</p>
+    <figure class="media">
+      <video data-autoplay src="media/gen1-flight.mp4" poster="media/gen1-flight.webp" width="960" height="540" muted loop playsinline controls preload="none" aria-label="Generation 1's onboard camera in flight over the Nokia Arena floor, with green YOLO boxes around people"></video>
+      <figcaption>The green boxes are YOLO detections labelled “human”, with their confidence. 14 seconds, no sound. <a href="mission.html">More on the mission</a>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="numbers" class="band" aria-label="In numbers">
+  <div class="wrap numbers">
+    <div><b>1.76&nbsp;m</b><span>worst position error over a 359&nbsp;m flight without GPS, in the twin</span></div>
+    <div><b>5</b><span>sensors fused by PX4 EKF2 in place of GPS</span></div>
+    <div><b>1</b><span>software stack for the twin and the real drone: the same containers and topics</span></div>
+    <div><b>8&nbsp;cm</b><span>camera error on every keyframe of a 2-minute Kinetix capture flight, in the twin</span></div>
+  </div>
+</section>
+
+<section id="explore">
+  <div class="wrap">
+    <h2>Explore</h2>
+    <div class="explore">
+      <a href="airframe.html"><img class="contain" src="media/raptor.webp" width="1100" height="832" loading="lazy" alt=""><b>Airframe</b><span>The specs, what is still to measure, and the full 3D viewer.</span></a>
+      <a href="navigation.html"><img class="contain plot" src="media/nogps-drift.webp" width="566" height="782" loading="lazy" alt=""><b>Flying without GPS</b><span>Five sensors in, one estimate out, and how far it drifts over 359 m.</span></a>
+      <a href="twin.html"><img src="media/card-twin.webp" width="960" height="600" loading="lazy" alt=""><b>One drone, two bodies</b><span>The Isaac Sim twin and the real drone run the same code.</span></a>
+      <a href="mission.html"><img src="media/gen1-flight.webp" width="960" height="540" loading="lazy" alt=""><b>Mission</b><span>Explore, detect, respond: what generation 1 flew, and what this build adds.</span></a>
     </div>
   </div>
 </section>
 
-<section id="airframe">
-  <div class="wrap">
-    <h2>Airframe</h2>
-    <p class="sub">A quad-X cinewhoop with 5-inch props inside ducts, about 0.3 m across and about 0.8 kg all-up. Below is its CAD, the same Onshape assembly the twin is built from. Drag to turn it, press Explode to take it apart, and click a part to see what it is.</p>
-    <div id="model">
-      <div id="model-viewer" class="mv">
-        <aside class="mv-side mv-ui" hidden aria-label="Parts">
-          <ul id="mv-list"></ul>
-        </aside>
-        <div class="mv-stage" id="mv-stage">
-          <p class="mv-status" id="mv-status" role="status">Loading the 3D model…</p>
-          <noscript><p class="mv-status">The 3D model needs JavaScript. The table below lists the main parts.</p></noscript>
-          <div class="mv-labels" id="mv-labels" aria-hidden="true"></div>
-          <div class="mv-tip" id="mv-tip" hidden></div>
-        </div>
-        <div class="mv-bar mv-ui" hidden>
-          <button type="button" class="btn" id="mv-toggle">Explode</button>
-          <span class="mv-views" role="group" aria-label="Camera view">
-            <button type="button" class="btn" data-view="iso">3D</button>
-            <button type="button" class="btn" data-view="top">Top</button>
-            <button type="button" class="btn" data-view="front">Front</button>
-            <button type="button" class="btn" data-view="side">Side</button>
-            <button type="button" class="btn" data-view="under">Under</button>
-          </span>
-          <button type="button" class="btn" id="mv-labels-btn" aria-pressed="true">Labels</button>
-          <button type="button" class="btn" id="mv-spin" aria-pressed="false">Spin</button>
-        </div>
-        <p class="mv-info mv-ui" id="mv-info" aria-live="polite" hidden></p>
-      </div>
-      <p class="note">From the Onshape assembly “RAPTOR Whoop / Setup”, exported to STEP in <a href="https://github.com/akash-bappy/bisg_isaac">bisg_isaac</a>. The ZED Mini, the SIYI A8 Mini on its mount and the LW20/C are swapped for detailed component models, and the Pixracer Pro (under the top plate) and Herelink air unit (on the bottom frame), which the assembly does not have yet, are placed by hand. Parts hidden in Onshape are left out, except the SIYI A8 Mini gimbal and its mount. Colours are the real finishes: a carbon-fibre top plate, black printed frame parts, and each component model's own colours where it has them. <strong>Not modelled yet:</strong> motors, propellers, battery and wiring, so the real drone is heavier than this model suggests. The legs are the older 9.7 cm ones; the twin draws 14 cm legs over them.</p>
-    </div>
-
-    <div class="scroll">
-      <table>
-        <tbody>
-          <tr><th>Frame</th><td>5" ducted cinewhoop, quad-X. Duct inner radius 68.6 mm, legs 14 cm</td></tr>
-          <tr><th>Motor order</th><td>PX4 quad-X: M1 front-right, M2 rear-left, M3 front-left, M4 rear-right</td></tr>
-          <tr><th>Flight controller</th><td>Pixracer (<code>px4_fmu-v4</code>), PX4 v1.17.0. Same tag as the sim's SITL</td></tr>
-          <tr><th>Companion</th><td>Jetson Orin NX, JetPack 7.2, Ubuntu 24.04</td></tr>
-          <tr><th>Software</th><td>ROS 2 Jazzy, MAVROS 2.15.1, Docker (arm64 on the Jetson), ZED SDK 5.4.1</td></tr>
-          <tr><th>Mass</th><td class="tbd">About 0.8 kg, an estimate. Not weighed yet</td></tr>
-          <tr><th>Motors, props, ESCs, battery</th><td class="tbd">Not recorded yet</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <!-- The 3D viewer belongs to this section: it loads with it and goes away with it. -->
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-  <script>
-  // Load the 3D viewer (three.js plus a 2.8 MB model) only when the section is about to scroll into view.
-  (function () {
-    var s = document.getElementById('mv-stage');
-    if (!s) return;
-    function go() { var m = document.createElement('script'); m.type = 'module'; m.src = 'viewer.js'; document.body.appendChild(m); }
-    if (!('IntersectionObserver' in window)) return go();
-    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '400px' }).observe(s);
-  })();
-  </script>
-</section>
-
-<section id="gps-denied">
-  <div class="wrap">
-    <h2>Flying without GPS</h2>
-    <p class="sub">PX4's EKF2 fuses five sensors instead of GPS. This is the mix the twin flies today. The real drone's mix is confirmed on the bench.</p>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Source</th><th>What EKF2 uses it for</th></tr></thead>
-        <tbody>
-          <tr><th>Barometer</th><td>Height reference</td></tr>
-          <tr><th>LW20/C rangefinder</th><td>Height aid and height above the floor. Also learns the barometer's bias</td></tr>
-          <tr><th>ZED Mini odometry</th><td>3D velocity, from visual-inertial tracking</td></tr>
-          <tr><th>PMW3901 optical flow</th><td>Horizontal velocity</td></tr>
-          <tr><th>Magnetometer</th><td>Yaw</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">In simulation, a 359 m flight stayed within 1.76 m of ground truth (0.93 m RMS). The camera alone drifted 40 m and 209° on the same flight. This has not been repeated on the real drone.</p>
-  </div>
-</section>
-
-<section id="twin">
-  <div class="wrap">
-    <h2>One drone, two bodies</h2>
-    <p class="sub">The twin is only a twin if the code above the hardware does not change. Mission code talks to one fixed set of ROS 2 topics, frames and units. It does not know which body is underneath.</p>
-    <div class="twin">
-      <div>
-        <h3>Simulation</h3>
-        <ul>
-          <li>Isaac Sim 6.0 with Pegasus</li>
-          <li>PX4 SITL, same v1.17.0 tag</li>
-          <li>ZED Mini twin streaming into the real ZED SDK</li>
-          <li>Rangefinder, flow and IMU modelled</li>
-          <li>Vehicle USD built from the Onshape CAD</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Real drone</h3>
-        <ul>
-          <li>Pixracer running PX4 v1.17.0</li>
-          <li>Jetson Orin NX in Docker</li>
-          <li>ZED Mini on the same SDK and wrapper</li>
-          <li>LW20/C and PMW3901 on the flight controller</li>
-          <li>The machine described on this page</li>
-        </ul>
-      </div>
-    </div>
-    <p class="shared">Shared: <code>MAVROS</code> · <code>zed-bridge</code> · <code>bisg_vehicle</code> · one PX4 parameter file · one topic contract under <code>/drone_1/</code></p>
-    <p class="note">The simulator does not model everything. The rate-loop gains in the sim are tuned to a placeholder body and must never be loaded on the real flight controller. The sim's optical flow ignores floor texture and lighting. <a href="https://github.com/akash-bappy/raptor/blob/main/docs/twin.md">The full list of gaps</a> is in the docs.</p>
-  </div>
-</section>
-
-<section id="projects">
-  <div class="wrap">
-    <h2>What runs on it</h2>
-    <p class="sub">The drone is a platform. These projects fly on it or on its twin, and all of them use the same ROS 2 topics.</p>
-    <div class="links wide">
-      <a href="https://github.com/akash-bappy/ultrahack2026"><b>UltraHack 2026</b><span>Generation 1. Autonomous indoor search for smoke, a human and fire, then inspect and return. ArduPilot stack. Flew at Nokia Arena.</span></a>
-      <a href="https://github.com/akash-bappy/MRGCS"><b>MRGCS</b><span>Ground station in the browser or as a desktop app. Live ZED video, 3D visual-SLAM map, autonomous waypoint missions, barcode inventory scans, and a Sensors tab that picks which sensors EKF2 should trust.</span></a>
-      <a href="https://github.com/akash-bappy/kinetix"><b>Kinetix</b><span>The drone plans its own camera views to reconstruct rooms in fewer flights. In the twin, a 2-minute Warehouse tour registers every keyframe at 8 cm camera error. Real-drone flights come later.</span></a>
-      <a href="https://github.com/akash-bappy/rusko"><b>Rusko</b><span>A photorealistic 3D world of Rusko, Oulu, built from about 700 drone photos per season, summer and winter, for outdoor simulation.</span></a>
-      <a href="https://github.com/akash-bappy/bisg_isaac"><b>bisg_isaac</b><span>The twin itself: Isaac Sim, PX4, MAVROS and the ZED stack in Docker. The twin also boots 2 and 4 drones at once; the Raptor model flies as a single drone for now.</span></a>
-    </div>
-  </div>
-</section>
-
-<section id="status">
+<section id="roadmap">
   <div class="wrap">
     <h2>Where it stands</h2>
-    <div class="status">
-      <div>
-        <h3>Working in the twin</h3>
-        <ul>
-          <li>Arm, take off and land in Isaac Sim</li>
-          <li>GPS-denied flight on ZED, rangefinder, flow and barometer</li>
-          <li>Indoor 3D-capture flights for Kinetix</li>
-          <li>Ground control through MRGCS</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Not measured on the real drone</h3>
-        <ul>
-          <li>All-up mass, centre of mass and inertia</li>
-          <li>Thrust curve and the rate-loop tune</li>
-          <li>Motors, props, ESCs and battery</li>
-          <li>Heading source indoors: magnetometer or ZED</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Next</h3>
-        <ul>
-          <li>Port the UltraHack mission and detector to this stack</li>
-          <li>Bench bring-up with props off</li>
-          <li>Run the Sensors analysis flight to choose the EKF2 sources</li>
-          <li>Offboard-loss failsafe for GPS-denied flight</li>
-          <li>Tethered hover and a 3 m square on visual odometry</li>
-          <li>Overlay the real trajectory on the sim's</li>
-        </ul>
-      </div>
-    </div>
-    <p class="note">This page follows the docs in the repository. The live to-do list is in the twin's repository.</p>
+    <p class="sub">The twin flies end to end. The real drone comes next: its masses, battery and rate-loop tune are not measured yet.</p>
+    <ol class="roadmap">
+      <li class="done"><em>Done</em><b>Generation 1 flies</b><span>UltraHack 2026 at Nokia Arena: nearly the full mission in live flight</span></li>
+      <li class="done"><em>Done</em><b>Twin flies without GPS</b><span>Isaac Sim, PX4 SITL and the ZED stack, end to end</span></li>
+      <li class="done"><em>Done</em><b>Real drone defined</b><span>CAD model, parts list and a bring-up plan</span></li>
+      <li><em>Next</em><b>Bench bring-up</b><span>Props off, through the bench checklist</span></li>
+      <li><em>Next</em><b>First flights</b><span>A tethered hover, then a 3 m square on visual odometry</span></li>
+      <li><em>Next</em><b>Mission on the new stack</b><span>Port the UltraHack mission and detector</span></li>
+    </ol>
+    <p class="note"><a href="status.html">Full status and docs</a></p>
   </div>
 </section>
 
-<section id="docs">
+<section id="runs">
   <div class="wrap">
-    <h2>Docs</h2>
-    <div class="links">
-      <a href="https://github.com/akash-bappy/raptor/blob/main/docs/mission.md"><b>Mission</b><span>What RAPTOR is for, the two generations, what is not ported yet</span></a>
-      <a href="https://github.com/akash-bappy/raptor/blob/main/docs/hardware.md"><b>Hardware</b><span>Parts, wiring, sensor mounts, measurements still to take</span></a>
-      <a href="https://github.com/akash-bappy/raptor/blob/main/docs/twin.md"><b>Twin vs real</b><span>What is shared, what differs, known sim-to-real gaps</span></a>
-      <a href="https://github.com/akash-bappy/raptor/blob/main/docs/bring-up.md"><b>Bring-up</b><span>Bench checklist, first-flight gates, safety</span></a>
+    <h2>What runs on it</h2>
+    <p class="sub">Projects that fly on the drone or its twin, all on the same ROS 2 topics.</p>
+    <div class="mini">
+      <a href="https://github.com/akash-bappy/MRGCS"><img src="media/card-mrgcs.webp" width="720" height="450" loading="lazy" alt=""><b>MRGCS</b><span>Ground station: live video, a 3D map and waypoint missions</span></a>
+      <a href="https://github.com/akash-bappy/kinetix"><img src="media/card-kinetix.webp" width="640" height="400" loading="lazy" alt=""><b>Kinetix</b><span>The drone plans its own camera views for 3D capture</span></a>
+      <a href="https://github.com/akash-bappy/ultrahack2026"><img src="media/card-ultrahack.webp" width="720" height="450" loading="lazy" alt=""><b>UltraHack 2026</b><span>Generation 1's search-and-detect mission</span></a>
     </div>
-    <p class="note">This repository used to hold the generation 1 vision-stack code and was rebuilt around generation 2.</p>
+    <p class="note">Also <a href="https://github.com/akash-bappy/rusko">Rusko</a>, a photorealistic world for outdoor simulation, and <a href="https://github.com/akash-bappy/bisg_isaac">bisg_isaac</a>, the twin itself. <a href="projects.html">All projects</a>.</p>
   </div>
 </section>
+
+<section id="follow" class="band cta">
+  <div class="wrap">
+    <h2>Follow the build</h2>
+    <p class="sub">The hardware record, the twin and the projects that fly on it are open on GitHub.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/akash-bappy/raptor">Hardware repo</a>
+      <a class="btn" href="https://github.com/akash-bappy/bisg_isaac">Digital twin</a>
+      <a class="btn" href="status.html">Status and docs</a>
+    </div>
+  </div>
+</section>
+
+
 </main>
 
 <footer>
