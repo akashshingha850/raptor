@@ -1,0 +1,19 @@
+{
+  "vars": {
+    "name": "RAPTOR Whoop",
+    "author": "Akash Shingha",
+    "year": "2026",
+    "title": "RAPTOR Whoop",
+    "description": "RAPTOR Whoop is the current build of RAPTOR, Real-time Autonomous Patrol for Tactical Operation & Reconnaissance: an autonomous drone that explores GPS-denied spaces and detects what matters. It is a 5-inch cinewhoop with an Isaac Sim digital twin."
+  },
+  "sections": [
+    { "file": "hero" },
+    { "file": "mission",    "nav": "Mission" },
+    { "file": "airframe",   "nav": "Airframe" },
+    { "file": "gps-denied", "nav": "No GPS" },
+    { "file": "twin",       "nav": "Twin" },
+    { "file": "projects",   "nav": "Projects" },
+    { "file": "status",     "nav": "Status" },
+    { "file": "docs",       "nav": "Docs" }
+  ]
+}

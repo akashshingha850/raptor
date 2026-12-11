@@ -1,0 +1,19 @@
+<section id="gps-denied">
+  <div class="wrap">
+    <h2>Flying without GPS</h2>
+    <p class="sub">PX4's EKF2 fuses five sensors instead of GPS. This is the mix the twin flies today. The real drone's mix is confirmed on the bench.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Source</th><th>What EKF2 uses it for</th></tr></thead>
+        <tbody>
+          <tr><th>Barometer</th><td>Height reference</td></tr>
+          <tr><th>LW20/C rangefinder</th><td>Height aid and height above the floor. Also learns the barometer's bias</td></tr>
+          <tr><th>ZED Mini odometry</th><td>3D velocity, from visual-inertial tracking</td></tr>
+          <tr><th>PMW3901 optical flow</th><td>Horizontal velocity</td></tr>
+          <tr><th>Magnetometer</th><td>Yaw</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">In simulation, a 359 m flight stayed within 1.76 m of ground truth (0.93 m RMS). The camera alone drifted 40 m and 209° on the same flight. This has not been repeated on the real drone.</p>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+<section id="twin">
+  <div class="wrap">
+    <h2>One drone, two bodies</h2>
+    <p class="sub">The twin is only a twin if the code above the hardware does not change. Mission code talks to one fixed set of ROS 2 topics, frames and units. It does not know which body is underneath.</p>
+    <div class="twin">
+      <div>
+        <h3>Simulation</h3>
+        <ul>
+          <li>Isaac Sim 6.0 with Pegasus</li>
+          <li>PX4 SITL, same v1.17.0 tag</li>
+          <li>ZED Mini twin streaming into the real ZED SDK</li>
+          <li>Rangefinder, flow and IMU modelled</li>
+          <li>Vehicle USD built from the Onshape CAD</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Real drone</h3>
+        <ul>
+          <li>Pixracer running PX4 v1.17.0</li>
+          <li>Jetson Orin NX in Docker</li>
+          <li>ZED Mini on the same SDK and wrapper</li>
+          <li>LW20/C and PMW3901 on the flight controller</li>
+          <li>The machine described on this page</li>
+        </ul>
+      </div>
+    </div>
+    <p class="shared">Shared: <code>MAVROS</code> · <code>zed-bridge</code> · <code>bisg_vehicle</code> · one PX4 parameter file · one topic contract under <code>/drone_1/</code></p>
+    <p class="note">The simulator does not model everything. The rate-loop gains in the sim are tuned to a placeholder body and must never be loaded on the real flight controller. The sim's optical flow ignores floor texture and lighting. <a href="https://github.com/akash-bappy/raptor/blob/main/docs/twin.md">The full list of gaps</a> is in the docs.</p>
+  </div>
+</section>

@@ -4,7 +4,7 @@
 
 **R**eal-time **A**utonomous **P**atrol for **T**actical **O**peration & **R**econnaissance. The drone is meant to go into a space where there is no GPS, explore it without a pre-made map, detect what matters, move to it, and report, with perception and decisions running on board. The tagline of the first build was *Explore, Detect, Respond, Fully Autonomous*.
 
-This repo documents the hardware that mission flies on. The mission code is in [ultrahack2026](https://github.com/akashshingha850/ultrahack2026); the simulator and shared software stack are in [bisg_isaac](https://github.com/akashshingha850/bisg_isaac).
+This repo documents the hardware that mission flies on. The mission code is in [ultrahack2026](https://github.com/akash-bappy/ultrahack2026); the simulator and shared software stack are in [bisg_isaac](https://github.com/akash-bappy/bisg_isaac).
 
 ## Generation 1: UltraHack 2026
 
@@ -48,11 +48,11 @@ Everything below flies on, or is built for, the generation-2 airframe and its tw
 
 | Project | What it does | State |
 |---|---|---|
-| [bisg_isaac](https://github.com/akashshingha850/bisg_isaac) | The digital twin: Isaac Sim 6.0, Pegasus, PX4 SITL, MAVROS, the ZED stack, a `./bisg` CLI | Single-drone twin flies end to end, GPS-denied, in the Isaac Warehouse |
-| [MRGCS](https://github.com/akashshingha850/MRGCS) | Ground station in the browser or as an Electron app. Dashboard with live ZED video, navigation telemetry, a live 3D map from ZED visual-inertial SLAM, ARM/takeoff/land, an autonomous waypoint mission planner, and barcode detection that builds a geolocated inventory from a warehouse scan | Runs on the drone's companion computer and against the sim. Works with ArduCopter or PX4 |
-| [Kinetix](https://github.com/akashshingha850/kinetix) | Next-best-view photogrammetry: the drone plans its own camera views to reconstruct objects and whole rooms in fewer flights | Phase K1. A planned 2-minute tour of the Warehouse reconstructs with every keyframe registered and 8 cm camera error, in the twin. Real-drone flights are phase K6 |
-| [Rusko](https://github.com/akashshingha850/rusko) | Photorealistic 3D world of Rusko, Oulu, built from about 700 DJI drone photos per season (summer and winter), as a simulation environment | Pipelines written. Check its roadmap for what has been run |
-| [ultrahack2026](https://github.com/akashshingha850/ultrahack2026) | Generation 1: the autonomous search-and-detect mission | Flew at UltraHack 2026, ArduPilot stack |
+| [bisg_isaac](https://github.com/akash-bappy/bisg_isaac) | The digital twin: Isaac Sim 6.0, Pegasus, PX4 SITL, MAVROS, the ZED stack, a `./bisg` CLI | Single-drone twin flies end to end, GPS-denied, in the Isaac Warehouse |
+| [MRGCS](https://github.com/akash-bappy/MRGCS) | Ground station in the browser or as an Electron app. Dashboard with live ZED video, navigation telemetry, a live 3D map from ZED visual-inertial SLAM, ARM/takeoff/land, an autonomous waypoint mission planner, and barcode detection that builds a geolocated inventory from a warehouse scan | Runs on the drone's companion computer and against the sim. Works with ArduCopter or PX4 |
+| [Kinetix](https://github.com/akash-bappy/kinetix) | Next-best-view photogrammetry: the drone plans its own camera views to reconstruct objects and whole rooms in fewer flights | Phase K1. A planned 2-minute tour of the Warehouse reconstructs with every keyframe registered and 8 cm camera error, in the twin. Real-drone flights are phase K6 |
+| [Rusko](https://github.com/akash-bappy/rusko) | Photorealistic 3D world of Rusko, Oulu, built from about 700 DJI drone photos per season (summer and winter), as a simulation environment | Pipelines written. Check its roadmap for what has been run |
+| [ultrahack2026](https://github.com/akash-bappy/ultrahack2026) | Generation 1: the autonomous search-and-detect mission | Flew at UltraHack 2026, ArduPilot stack |
 
 MRGCS also has a **Sensors** tab that measures, on a given drone in a given room, which source EKF2 should fuse for heading, height and horizontal velocity, and how large the ZED's latency is. Its "analyse flight" gives the PX4 parameters to set. That is the tool for the heading-source and `EKF2_EV_CTRL` questions in [bring-up.md](bring-up.md).
 

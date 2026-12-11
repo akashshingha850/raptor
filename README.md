@@ -2,7 +2,7 @@
 
 **Real-time Autonomous Patrol for Tactical Operation & Reconnaissance**
 
-RAPTOR is an autonomous drone for patrol and reconnaissance: explore a GPS-denied space, detect what matters, and respond, with all perception and mission logic on board. This repo is the hardware record of the current generation, the real drone behind the [bisg_isaac](https://github.com/akashshingha850/bisg_isaac) digital twin. Website: https://akashshingha850.github.io/raptor/
+RAPTOR is an autonomous drone for patrol and reconnaissance: explore a GPS-denied space, detect what matters, and respond, with all perception and mission logic on board. This repo is the hardware record of the current generation, the real drone behind the [bisg_isaac](https://github.com/akash-bappy/bisg_isaac) digital twin. Website: https://akash-bappy.github.io/raptor/
 
 The airframe is a 5" ducted cinewhoop quadcopter. It carries a Jetson Orin NX, a PX4 Pixracer and a ZED Mini, and it flies **GPS-denied** on stereo visual-inertial odometry. Its twin runs in Isaac Sim with PX4 SITL. The sim and the real drone run the **same ROS 2 containers**, so a mission written against the twin should fly on this airframe unchanged. [docs/mission.md](docs/mission.md) covers what the mission is, what generation 1 did at UltraHack 2026, and what is not ported yet.
 
@@ -51,18 +51,31 @@ The contract both sides obey is `bisg_isaac/docs/interface-contract.md`. [docs/t
 | [docs/twin.md](docs/twin.md) | How the real drone maps onto the sim: shared parts, differences, known gaps |
 | [docs/bring-up.md](docs/bring-up.md) | Bench checklist (props off), first-flight gates, safety notes, open items |
 
-The [website](https://akashshingha850.github.io/raptor/#model) has an interactive 3D model of the airframe CAD with an exploded view. `tools/export_site_model.py` rebuilds `site/model/raptor.glb` from the CAD in `bisg_isaac`.
+The [website](https://akash-bappy.github.io/raptor/#model) has an interactive 3D model of the airframe CAD with an exploded view. `tools/export_site_model.py` rebuilds `site/model/raptor.glb` from the CAD in `bisg_isaac`.
+
+### Editing the website
+
+`site/index.html` is generated, so don't edit it. The page is built from `site/src/`:
+
+| File | What it holds |
+|---|---|
+| `site/src/site.json` | The drone's name, page title, description, author and copyright year (`vars`), and the order of the sections. A `nav` label puts a section in the header menu. `"hide": true` leaves a section out without deleting it |
+| `site/src/sections/*.html` | One file per section (hero, mission, airframe, …). To add a section, add a file and list it in `site.json` |
+| `site/src/layout.html` | The page shell: head and header |
+| `site/src/footer.html` | The footer. Author and year come from `vars` |
+
+`{{name}}` and the other `vars` can be used in any section. After an edit, run `python3 tools/build_site.py` (standard library only) and preview with `python3 -m http.server -d site`. The Pages workflow runs the same build before deploying, so the live site always matches `site/src/`.
 
 ## Related repos
 
 | Repo | Role |
 |---|---|
-| [bisg_isaac](https://github.com/akashshingha850/bisg_isaac) | The digital twin and the shared software: Isaac Sim, PX4, MAVROS, ZED stack, `./bisg` CLI |
-| [MRGCS](https://github.com/akashshingha850/MRGCS) | Ground control station: live ZED video, telemetry, 3D map, autonomous waypoint missions, barcode inventory scans, and a Sensors tab that picks the EKF2 sources. Sim and real |
-| [ultrahack2026](https://github.com/akashshingha850/ultrahack2026) | Generation 1: the autonomous search-and-detect mission flown at UltraHack 2026 (ArduPilot, Jetson Orin Nano) |
-| [kinetix](https://github.com/akashshingha850/kinetix) | Active 3D capture: the drone plans its own camera views for indoor reconstruction. A 2-minute Warehouse tour in the twin registers every keyframe at 8 cm camera error |
-| [rusko](https://github.com/akashshingha850/rusko) | Photorealistic 3D world of Rusko, Oulu, built from drone photos (summer and winter), for simulation |
+| [bisg_isaac](https://github.com/akash-bappy/bisg_isaac) | The digital twin and the shared software: Isaac Sim, PX4, MAVROS, ZED stack, `./bisg` CLI |
+| [MRGCS](https://github.com/akash-bappy/MRGCS) | Ground control station: live ZED video, telemetry, 3D map, autonomous waypoint missions, barcode inventory scans, and a Sensors tab that picks the EKF2 sources. Sim and real |
+| [ultrahack2026](https://github.com/akash-bappy/ultrahack2026) | Generation 1: the autonomous search-and-detect mission flown at UltraHack 2026 (ArduPilot, Jetson Orin Nano) |
+| [kinetix](https://github.com/akash-bappy/kinetix) | Active 3D capture: the drone plans its own camera views for indoor reconstruction. A 2-minute Warehouse tour in the twin registers every keyframe at 8 cm camera error |
+| [rusko](https://github.com/akash-bappy/rusko) | Photorealistic 3D world of Rusko, Oulu, built from drone photos (summer and winter), for simulation |
 
 ## Generations
 
-RAPTOR has had two builds. Generation 1 flew the UltraHack 2026 challenge: an ArduPilot Pixracer Pro, a Jetson Orin Nano, a 360° LiDAR and a SIYI gimbal camera, with YOLO detection. This repo used to hold its vision-stack code (DeepStream, MediaMTX, a Flask GUI). That code was removed when the repo was rebuilt around generation 2, the PX4 / ZED Mini / Isaac Sim platform described here. Generation 1's mission code and results live in [ultrahack2026](https://github.com/akashshingha850/ultrahack2026).
+RAPTOR has had two builds. Generation 1 flew the UltraHack 2026 challenge: an ArduPilot Pixracer Pro, a Jetson Orin Nano, a 360° LiDAR and a SIYI gimbal camera, with YOLO detection. This repo used to hold its vision-stack code (DeepStream, MediaMTX, a Flask GUI). That code was removed when the repo was rebuilt around generation 2, the PX4 / ZED Mini / Isaac Sim platform described here. Generation 1's mission code and results live in [ultrahack2026](https://github.com/akash-bappy/ultrahack2026).

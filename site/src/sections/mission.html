@@ -1,0 +1,31 @@
+<section id="mission">
+  <div class="wrap">
+    <h2>Mission</h2>
+    <p class="sub">Go into a space with no GPS, explore it without a pre-made map, find the target, move to it and keep recording. Explore, detect, respond, fully autonomous.</p>
+    <div class="cols">
+      <div>
+        <h3>Generation 1: UltraHack 2026</h3>
+        <p class="note">Team 9 flew RAPTOR at Nokia Arena, Tampere. From a random start in a roughly 60 × 30 m indoor arena without GPS, the drone searched for smoke, a human and fire, flew to the source, inspected it and returned to launch. It ran end to end in simulation and nearly the full mission in live flight. YOLO found the targets, including a real human.</p>
+        <p class="note">It also showed what to fix. Return to launch drifted on optical-flow odometry, the LiDAR missed the arena's safety net, and the model did not recognise artificial fire. <a href="https://github.com/akash-bappy/ultrahack2026">Code and results</a>.</p>
+      </div>
+      <div>
+        <h3>Generation 2: this repo</h3>
+        <p class="note">The next build adds what generation 1's team listed as future work: visual-inertial odometry for indoor return-to-home, and a depth camera for obstacles LiDAR misses. It also adds a digital twin, so missions can be developed in simulation and flown unchanged.</p>
+        <p class="note">The mission code, written for ArduPilot, and the detection model are not ported to this stack yet.</p>
+      </div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th></th><th>Generation 1 (UltraHack 2026)</th><th>Generation 2 (this repo)</th></tr></thead>
+        <tbody>
+          <tr><th>Flight controller</th><td>Pixracer Pro, ArduCopter</td><td>Pixracer, PX4 v1.17.0</td></tr>
+          <tr><th>Companion</th><td>Jetson Orin Nano</td><td>Jetson Orin NX</td></tr>
+          <tr><th>Positioning</th><td>EKF on optical flow and rangefinder</td><td>EKF2 on ZED Mini odometry, flow, rangefinder, barometer, magnetometer</td></tr>
+          <tr><th>Obstacle sensing</th><td>RPLidar C1, 360°, 12 m</td><td>ZED Mini stereo depth</td></tr>
+          <tr><th>Camera</th><td>SIYI A8 Mini gimbal</td><td>ZED Mini, fixed</td></tr>
+          <tr><th>Simulation</th><td>Gazebo</td><td>Isaac Sim twin</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
